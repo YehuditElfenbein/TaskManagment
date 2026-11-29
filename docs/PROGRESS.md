@@ -1,0 +1,50 @@
+# WolfTasks client: progress
+
+## Plan
+- [x] 0. Environment and server check
+- [x] 1. Angular 20 workspace, Git and checkpoint tooling
+- [x] 2. CLAUDE.md, README.md and docs/PROGRESS.md
+- [ ] 3. Architecture and infrastructure
+- [ ] 4. API models and services
+- [ ] 5. Authentication and route guards
+- [ ] 6. Layout and navigation
+- [ ] 7. Teams
+- [ ] 8. Team members
+- [ ] 9. Projects
+- [ ] 10. Task board
+- [ ] 11. Create, edit and delete tasks
+- [ ] 12. Comments
+- [ ] 13. Design and responsiveness
+- [ ] 14. Tests and fixes
+- [ ] 15. Final documentation and acceptance check
+
+## Decisions
+- Node 26.13.1 is outside Angular 20's support table (^20.19, ^22.12, ^24); build and tests were verified on it and Node 24 LTS is recommended (downloading a portable Node was not permitted).
+- Angular CLI 20.3.43 is used through npx and as a local dev dependency (no global install).
+- Zoneless change detection (stable since 20.2), because all UI state lives in signals.
+- Default Angular 20 test stack: Karma + Jasmine; `test:ci` runs once in ChromeHeadless.
+- Git hooks are Node scripts behind thin `sh` wrappers so they behave the same on Windows; `.gitattributes` keeps LF endings.
+- The checkpoint script unstages forbidden files instead of committing them, and the pre-commit hook repeats the check as a second line of defense.
+- The assignment `.docx` stays untracked through `.git/info/exclude`, a local-only setting.
+- No dev proxy: the server already sends `Access-Control-Allow-Origin: *` and allows `Authorization` in preflight.
+
+## API Notes
+Verified against the running server and its source code on 2026-11-26.
+
+- Every error body is `{ "error": string }`. Unknown routes return 404 `{ error: "Not Found", path }`. Invalid JSON returns 400 with the parser message. Database failures return 500 with the raw SQLite message, which must never reach the UI.
+- Register `{ name, email, password }` returns 201 `{ user: { id, name, email, role }, token }`; 400 for a missing field, 409 for a taken email. Login `{ email, password }` returns 200 with the same shape; 400 for missing fields, 401 for wrong credentials.
+- The server has no password or email-format rules, and email matching is case-sensitive.
+- The JWT is HS256 with payload `{ id, email, role, name, iat, exp }` and expires after 7 days. There is no refresh endpoint.
+- A protected route without a token returns 401 "Missing token"; a bad or expired token returns 401 "Invalid token".
+- `GET /api/teams` returns `[{ id, name, created_at, members_count }]`. `POST /api/teams { name }` returns 201 `{ id, name, created_at }` without `members_count`; the creator is stored as `owner`.
+- `POST /api/teams/:teamId/members { userId, role? }` returns 204. A caller who is not a member gets 403. Adding an existing member is a silent 204. An unknown `userId` causes a 500 (foreign key). Roles are stored but never enforced or returned.
+- Undocumented helpers that exist on the server: `GET /api/users` returns `[{ id, name }]` for all users, and `GET /api/teams/:teamId/members` returns `[{ id, name }]` without roles and without a membership check.
+- `GET /api/projects` returns `[{ id, team_id, name, description, status, created_at }]` for all of the user's teams, newest first. There is no team filter, so the client filters by `team_id`. `POST /api/projects { teamId, name, description? }` returns 201; 403 if the caller is not a team member. `status` defaults to "active".
+- Task fields: `id, project_id, title, description, status, priority, assignee_id, due_date, order_index, created_at, updated_at`.
+- `POST /api/tasks` takes camelCase keys (`projectId, title, description, status, priority, assigneeId, dueDate, orderIndex`). `PATCH /api/tasks/:id` accepts only snake_case keys (`title, description, status, priority, assignee_id, due_date, order_index`); camelCase keys return 400 "No valid fields".
+- Status `todo | in_progress | done` and priority `low | normal | high` are documented but not validated: the server stores any string. Empty strings are stored as-is (for example `dueDate: ""`), and `PATCH { title: null }` returns 500.
+- `GET /api/tasks?projectId=` returns 403 both for non-members and for projects that do not exist. Tasks are ordered by `order_index` ASC, then `created_at` DESC.
+- `PATCH` and `DELETE /api/tasks/:id` return 404 for a missing task and 403 for a non-member. `DELETE` returns 204.
+- `GET /api/comments?taskId=` returns `[{ id, task_id, user_id, body, created_at, author_name }]`, oldest first; 400 without `taskId`; 403 for non-members and for missing tasks. `POST /api/comments { taskId, body }` returns 201 without `author_name`, and whitespace-only bodies are accepted.
+- Timestamps are UTC in SQLite format `YYYY-MM-DD HH:MM:SS` with no zone marker. Due dates are plain `YYYY-MM-DD` strings.
+- Server endpoints outside the assignment scope (not used by the client): `DELETE /api/teams/:id`, `DELETE /api/teams/:teamId/members/:userId`, `PATCH` and `DELETE /api/projects/:id`, `GET /api/auth/me`, and `GET /api/teams?userId=`, which lists another user's teams.

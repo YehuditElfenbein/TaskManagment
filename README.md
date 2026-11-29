@@ -1,59 +1,57 @@
 # WolfTasks
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.3.43.
+WolfTasks is an Angular 20 client for a ClickUp-inspired task manager. Users register, sign in,
+create teams, add teammates, create projects and manage tasks on a Kanban board.
+It talks to the existing WolfTasks API (Node.js, Express and SQLite) and contains no server code.
 
-## Development server
+## Prerequisites
+- Node.js 24 LTS. Angular 20 supports Node ^20.19.0, ^22.12.0 or ^24.0.0. Node 26 also builds and
+  tests the project, but the Angular CLI reports it as unsupported.
+- npm 10 or later.
+- Google Chrome, which the headless unit tests use.
+- The WolfTasks API server running on http://localhost:3000.
 
-To start a local development server, run:
+## Getting started
+1. Start the API server in its own folder:
+   ```bash
+   cd "D:\Users\User\Documents\רבקי\יהודית\WolfTasksServer"
+   npm install   # first time only
+   npm start     # then open http://localhost:3000/health
+   ```
+2. Install and run the client from this folder:
+   ```bash
+   npm install
+   git config core.hooksPath .githooks   # once, enables the quality-gate hooks
+   npm start                             # http://localhost:4200
+   ```
 
-```bash
-ng serve
+The API address is configured in `src/environments/environment.ts`.
+
+## Scripts
+| Command | Purpose |
+|---|---|
+| `npm start` | Dev server with live reload on http://localhost:4200 |
+| `npm run build` | Production build into `dist/wolf-tasks` |
+| `npm test` | Unit tests in watch mode (Karma + Jasmine) |
+| `npm run test:ci` | Unit tests once in headless Chrome |
+| `npm run checkpoint -- "feat: message"` | Stage all changes and create a checked local commit |
+
+## Checkpoints
+`npm run checkpoint` stages every change and refuses forbidden files (`.env*`, `*.sqlite`,
+`node_modules`, `dist`). The `pre-commit` hook then runs the production build and the unit tests,
+and the `commit-msg` hook requires an English Conventional Commits message such as
+`feat: implement teams management`. Any failure blocks the commit.
+
+## Project structure
+```text
+scripts/            checkpoint script and Node implementations of the Git hooks
+.githooks/          hook entry points (enabled with core.hooksPath)
+src/app/            application source
+docs/PROGRESS.md    plan, decisions and verified API notes
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## Features
+Work in progress. See `docs/PROGRESS.md` for the current stage.
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+## Known limitations
+See the API Notes in `docs/PROGRESS.md` for gaps in the server API that shape the client.
