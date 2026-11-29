@@ -18,7 +18,7 @@
         aria-describedby="team-name-help"
       />
       @if (showNameError()) {
-        <p class="form-error" id="team-name-help">
+        <p class="form-error" role="alert" id="team-name-help">
           @if (form.controls.name.hasError('maxlength')) {
             Use at most {{ nameMaxLength }} characters.
           } @else {

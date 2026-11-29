@@ -3,6 +3,7 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  Injector,
   inject,
   input,
   output,
@@ -30,6 +31,7 @@ export class CreateProjectDialog {
   private readonly projectsService = inject(ProjectsService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
+  private readonly injector = inject(Injector);
 
   readonly teamId = input.required<number>();
   readonly teamName = input.required<string>();
@@ -54,7 +56,7 @@ export class CreateProjectDialog {
     this.submitted.set(true);
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      focusFirstInvalidControl(this.form, this.host);
+      focusFirstInvalidControl(this.form, this.host, this.injector);
       return;
     }
     if (this.submitting()) {

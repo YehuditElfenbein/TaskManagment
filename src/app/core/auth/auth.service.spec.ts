@@ -135,7 +135,7 @@ describe('AuthService', () => {
     auth.handleUnauthorized();
 
     expect(auth.isAuthenticated()).toBeFalse();
-    expect(router.navigate).toHaveBeenCalledWith(['/login'], { queryParams: { returnUrl: '/teams/1/projects' } });
+    expect(router.navigate).toHaveBeenCalledOnceWith(['/login'], { queryParams: { returnUrl: '/teams/1/projects' } });
     expect(toast.toasts().filter((item) => item.message.includes('session has expired')).length).toBe(1);
   });
 });

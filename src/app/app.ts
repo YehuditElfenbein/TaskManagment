@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { ToastOutlet } from './core/notifications/toast-outlet';
+import { focusPageOnNavigation } from './core/routing/route-focus';
 
 @Component({
   selector: 'app-root',
@@ -8,4 +9,8 @@ import { ToastOutlet } from './core/notifications/toast-outlet';
   templateUrl: './app.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class App {}
+export class App {
+  constructor() {
+    focusPageOnNavigation();
+  }
+}

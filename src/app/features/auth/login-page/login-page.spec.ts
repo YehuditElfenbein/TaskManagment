@@ -120,6 +120,7 @@ describe('LoginPage', () => {
     await fixture.whenStable();
 
     expect(password.type).toBe('text');
-    expect(query(element, '.password-field__toggle').getAttribute('aria-pressed')).toBe('true');
+    expect(textOf(query(element, '.password-field__toggle'))).toBe('Hide password');
+    expect(query(element, '.password-field__toggle').hasAttribute('aria-pressed')).toBeFalse();
   });
 });

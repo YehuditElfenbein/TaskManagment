@@ -30,4 +30,12 @@ export class ToastOutlet {
   protected dismiss(id: number): void {
     this.toastService.dismiss(id);
   }
+
+  protected pause(id: number): void {
+    this.toastService.pause(id);
+  }
+
+  protected resume(id: number): void {
+    this.toastService.resume(id);
+  }
 }

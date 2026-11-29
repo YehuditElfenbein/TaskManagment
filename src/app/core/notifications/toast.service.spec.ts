@@ -35,10 +35,37 @@ describe('ToastService', () => {
     expect(service.toasts()).toEqual([]);
   });
 
-  it('shows an identical message only once', () => {
+  it('merges identical messages that arrive together', () => {
     service.error('Cannot reach the server');
     service.error('Cannot reach the server');
     expect(service.toasts().length).toBe(1);
+  });
+
+  it('shows a repeated message again later so screen readers announce it', () => {
+    jasmine.clock().mockDate(new Date(2026, 10, 26, 12, 0, 0));
+    service.error('Cannot reach the server');
+    const firstId = service.toasts()[0].id;
+
+    jasmine.clock().tick(3000);
+    service.error('Cannot reach the server');
+
+    expect(service.toasts().length).toBe(1);
+    expect(service.toasts()[0].id).not.toBe(firstId);
+  });
+
+  it('keeps a toast while it is hovered or focused and restarts the timer afterwards', () => {
+    service.success('Saved');
+    const id = service.toasts()[0].id;
+
+    service.pause(id);
+    jasmine.clock().tick(10000);
+    expect(service.toasts().length).toBe(1);
+
+    service.resume(id);
+    jasmine.clock().tick(3999);
+    expect(service.toasts().length).toBe(1);
+    jasmine.clock().tick(2);
+    expect(service.toasts()).toEqual([]);
   });
 
   it('limits the number of visible toasts by dropping the oldest', () => {

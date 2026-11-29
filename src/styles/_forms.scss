@@ -30,13 +30,13 @@
   min-block-size: 2.5rem;
   padding-block: var(--space-2);
   padding-inline: var(--space-3);
-  border: 1px solid var(--color-border-strong);
+  border: 1px solid var(--color-input-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
   transition: border-color var(--transition-fast);
 
   &:hover:not(:disabled) {
-    border-color: var(--color-text-muted);
+    border-color: var(--color-text);
   }
 
   &:focus-visible {

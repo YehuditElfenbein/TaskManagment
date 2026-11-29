@@ -18,7 +18,7 @@
         [attr.aria-describedby]="showError('title') ? 'task-title-error' : null"
       />
       @if (showError('title')) {
-        <p class="form-error" id="task-title-error">
+        <p class="form-error" role="alert" id="task-title-error">
           @if (form.controls.title.hasError('maxlength')) {
             Use at most {{ titleMaxLength }} characters.
           } @else {
@@ -42,7 +42,7 @@
         [attr.aria-describedby]="showError('description') ? 'task-description-error' : null"
       ></textarea>
       @if (showError('description')) {
-        <p class="form-error" id="task-description-error">Use at most {{ descriptionMaxLength }} characters.</p>
+        <p class="form-error" role="alert" id="task-description-error">Use at most {{ descriptionMaxLength }} characters.</p>
       }
     </div>
 
@@ -98,7 +98,7 @@
           [attr.aria-describedby]="submitted() && dueDateIncomplete() ? 'task-due-date-error' : null"
         />
         @if (submitted() && dueDateIncomplete()) {
-          <p class="form-error" id="task-due-date-error">Enter a complete date or clear the field.</p>
+          <p class="form-error" role="alert" id="task-due-date-error">Enter a complete date or clear the field.</p>
         }
       </div>
     </div>

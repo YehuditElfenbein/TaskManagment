@@ -59,6 +59,10 @@
 - Drag and drop: `@angular/cdk` 20.2.14 (peer `@angular/core` ^20, published 2025-11) was added only after every core action worked, because a hand-written pointer, touch and scroll implementation would be riskier. It only changes status (sorting inside a column is disabled because the order is not stored) and reuses the optimistic update with rollback. The status select stays the keyboard alternative.
 - Responsive layout: board columns side by side on desktop, scrolling sideways inside the board on tablets, stacked on phones. RTL readiness was checked by flipping `dir` to `rtl`: only logical properties are used, and directional arrows flip.
 - Failed navigations (mainly a lazy page that cannot be downloaded while offline) show a toast through `withNavigationErrorHandler`, and `resolveNavigationPromiseOnError` keeps them out of the console as unhandled rejections.
+- Focus after a page change is handled once at the app root (it also covers sign-in, sign-out and the 404 page): it moves to the page h1, while query-param-only changes keep focus.
+- Field errors use `role="alert"` and focus moves to the first invalid field after the errors render, so screen readers read them. Toasts pause while hovered or focused, and a repeated message is announced again.
+- Form control borders use a darker token (3.3:1 on white, WCAG 1.4.11); decorative borders stay light. User-written text uses `dir="auto"` or `<bdi>`, so Hebrew names and comments display correctly inside the English UI.
+- An adversarial multi-agent review of the foundation also led to: safe handling of repeated `returnUrl` params, a single redirect for parallel 401s, busy dialogs that the browser cannot close, titles kept on query-param-only navigation, and due dates with years below 100.
 
 ## API Notes
 Verified against the running server and its source code on 2026-11-26.

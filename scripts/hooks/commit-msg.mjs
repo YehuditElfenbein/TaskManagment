@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs';
 
 const TYPES = ['feat', 'fix', 'chore', 'docs', 'style', 'refactor', 'test'];
-const SUBJECT_PATTERN = new RegExp(`^(${TYPES.join('|')})(\\([a-z0-9][a-z0-9-]*\\))?!?: [A-Za-z0-9].*$`);
+const HEADER_PATTERN = /^(?<type>[a-z]+)(?<scope>\([^()\s]+\))?!?: (?<description>\S.*)$/;
 const MAX_SUBJECT_LENGTH = 100;
 const SCISSORS = '# ------------------------ >8 ------------------------';
 
@@ -27,8 +27,11 @@ if (/^(Merge|Revert) /.test(subject)) {
 }
 
 const errors = [];
-if (!SUBJECT_PATTERN.test(subject)) {
-  errors.push(`The subject must look like "<type>: <description>" with type one of: ${TYPES.join(', ')}.`);
+const header = HEADER_PATTERN.exec(subject);
+if (!header) {
+  errors.push('The subject must look like "<type>: <description>" or "<type>(<scope>): <description>".');
+} else if (!TYPES.includes(header.groups?.type ?? '')) {
+  errors.push(`"${header.groups?.type}" is not an allowed type. Use one of: ${TYPES.join(', ')}.`);
 }
 if (subject.length > MAX_SUBJECT_LENGTH) {
   errors.push(`The subject has ${subject.length} characters; keep it at ${MAX_SUBJECT_LENGTH} or fewer.`);

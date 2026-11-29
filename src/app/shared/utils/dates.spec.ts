@@ -26,6 +26,13 @@ describe('date utilities', () => {
       expect(date?.getHours()).toBe(0);
     });
 
+    it('keeps years below 100 instead of mapping them to 19xx', () => {
+      expect(parseDateOnly('0026-05-01')?.getFullYear()).toBe(26);
+      expect(parseDateOnly('0000-02-29')?.getDate()).toBe(29);
+      expect(parseDateOnly('0026-02-29')).toBeNull();
+      expect(isPastDate('0026-05-01', new Date(2026, 10, 26))).toBeTrue();
+    });
+
     it('rejects empty, malformed and impossible dates', () => {
       expect(parseDateOnly('')).toBeNull();
       expect(parseDateOnly(null)).toBeNull();

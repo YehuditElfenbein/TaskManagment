@@ -3,7 +3,7 @@
 
   <header class="page-header">
     <div class="page-header__text">
-      <h1>{{ heading() }}</h1>
+      <h1 dir="auto">{{ heading() }}</h1>
       @if (status() === 'ready') {
         <p class="page-subtitle">
           {{ projects().length }} {{ projects().length === 1 ? 'project' : 'projects' }} in this team
@@ -51,7 +51,7 @@
             <li class="project-card card" [class.is-new]="project.id === highlightedProjectId()">
               <div class="project-card__top">
                 <h2 class="project-card__name">
-                  <a class="project-card__link" [routerLink]="['/teams', project.team_id, 'projects', project.id, 'tasks']">
+                  <a class="project-card__link" dir="auto" [routerLink]="['/teams', project.team_id, 'projects', project.id, 'tasks']">
                     {{ project.name }}
                   </a>
                 </h2>
@@ -60,7 +60,7 @@
                 </span>
               </div>
               @if (project.description) {
-                <p class="project-card__description">{{ project.description }}</p>
+                <p class="project-card__description" dir="auto">{{ project.description }}</p>
               } @else {
                 <p class="project-card__description muted">No description</p>
               }

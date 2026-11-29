@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  Injector,
+  inject,
+  output,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize } from 'rxjs';
@@ -20,6 +29,7 @@ export class CreateTeamDialog {
   private readonly teamsService = inject(TeamsService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
+  private readonly injector = inject(Injector);
 
   readonly closed = output<void>();
   readonly created = output<CreatedTeam>();
@@ -40,7 +50,7 @@ export class CreateTeamDialog {
     this.submitted.set(true);
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      focusFirstInvalidControl(this.form, this.host);
+      focusFirstInvalidControl(this.form, this.host, this.injector);
       return;
     }
     if (this.submitting()) {

@@ -30,7 +30,9 @@ export function parseDateOnly(value: string | null | undefined): Date | null {
     return null;
   }
   const [year, month, day] = match.slice(1, 4).map(Number);
-  const date = new Date(year, month - 1, day);
+  // Set all parts at once on a neutral local date: the Date constructor would map years 0-99 to 1900-1999.
+  const date = new Date(2000, 0, 1);
+  date.setFullYear(year, month - 1, day);
   const isRealDate =
     date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
   return isRealDate ? date : null;

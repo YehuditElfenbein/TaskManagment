@@ -1,6 +1,6 @@
 <app-modal heading="Create a project" [busy]="submitting()" (closed)="closed.emit()">
   <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
-    <p class="muted">The project will belong to <strong>{{ teamName() }}</strong>.</p>
+    <p class="muted">The project will belong to <strong><bdi>{{ teamName() }}</bdi></strong>.</p>
 
     @if (errorMessage(); as message) {
       <p class="form-alert" role="alert">{{ message }}</p>
@@ -20,7 +20,7 @@
         [attr.aria-describedby]="showError('name') ? 'project-name-error' : null"
       />
       @if (showError('name')) {
-        <p class="form-error" id="project-name-error">
+        <p class="form-error" role="alert" id="project-name-error">
           @if (form.controls.name.hasError('maxlength')) {
             Use at most {{ nameMaxLength }} characters.
           } @else {
@@ -44,7 +44,7 @@
         aria-describedby="project-description-help"
       ></textarea>
       @if (showError('description')) {
-        <p class="form-error" id="project-description-help">Use at most {{ descriptionMaxLength }} characters.</p>
+        <p class="form-error" role="alert" id="project-description-help">Use at most {{ descriptionMaxLength }} characters.</p>
       } @else {
         <p class="form-hint" id="project-description-help">What is this project about?</p>
       }

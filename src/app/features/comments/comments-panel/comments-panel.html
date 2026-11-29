@@ -23,14 +23,14 @@
               <app-avatar [name]="comment.author_name" size="sm" />
               <div class="comment__content">
                 <p class="comment__meta">
-                  <span class="comment__author">{{ comment.author_name }}</span>
+                  <span class="comment__author" dir="auto">{{ comment.author_name }}</span>
                   @if (comment.created_at | serverDate; as createdAt) {
                     <time class="comment__time" [attr.datetime]="createdAt.toISOString()">
                       {{ createdAt | date: 'MMM d, y, h:mm a' }}
                     </time>
                   }
                 </p>
-                <p class="comment__body">{{ comment.body }}</p>
+                <p class="comment__body" dir="auto">{{ comment.body }}</p>
               </div>
             </li>
           }
@@ -59,7 +59,7 @@
         (keydown.meta.enter)="submit()"
       ></textarea>
       @if (showBodyError()) {
-        <p class="form-error" id="comment-body-help">
+        <p class="form-error" role="alert" id="comment-body-help">
           @if (form.controls.body.hasError('maxlength')) {
             Use at most {{ maxLength }} characters.
           } @else {

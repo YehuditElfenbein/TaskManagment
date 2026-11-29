@@ -27,6 +27,12 @@ if (!subject || !subject.trim()) {
   fail('Missing commit message.\nUsage: npm run checkpoint -- "feat: short description"');
 }
 
+// Without the hooks a checkpoint would skip the build, the tests and the message check.
+const hooksPath = git(['config', '--get', 'core.hooksPath']).stdout.trim();
+if (hooksPath !== '.githooks') {
+  fail('The quality-gate hooks are not enabled. Run this once, then try again:\n  git config core.hooksPath .githooks');
+}
+
 const add = git(['add', '-A']);
 if (add.status !== 0) {
   fail(`git add failed:\n${add.stderr}`);
@@ -37,7 +43,11 @@ if (staged.length === 0) {
   fail('Nothing to commit: there are no changes since the last checkpoint.');
 }
 
-const forbidden = findForbiddenPaths(staged);
+// Only added, copied, modified or renamed paths are checked, so removing such a file is allowed.
+const addedOrChanged = git(['diff', '--cached', '--name-only', '--diff-filter=ACMR', '-z'])
+  .stdout.split('\0')
+  .filter(Boolean);
+const forbidden = findForbiddenPaths(addedOrChanged);
 if (forbidden.length > 0) {
   const paths = forbidden.map((entry) => entry.path);
   const hasHead = git(['rev-parse', '--verify', '--quiet', 'HEAD']).status === 0;

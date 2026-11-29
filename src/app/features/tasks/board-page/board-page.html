@@ -3,9 +3,9 @@
 
   <header class="page-header">
     <div class="page-header__text">
-      <h1>{{ heading() }}</h1>
+      <h1 dir="auto">{{ heading() }}</h1>
       @if (project()?.description; as description) {
-        <p class="page-subtitle board__description">{{ description }}</p>
+        <p class="page-subtitle board__description" dir="auto">{{ description }}</p>
       }
     </div>
     @if (status() === 'ready') {

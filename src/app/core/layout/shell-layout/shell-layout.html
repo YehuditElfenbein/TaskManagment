@@ -16,8 +16,8 @@
       <div class="user-menu">
         <app-avatar [name]="currentUser.name" size="sm" />
         <span class="user-menu__identity">
-          <span class="user-menu__name">{{ currentUser.name }}</span>
-          <span class="user-menu__email">{{ currentUser.email }}</span>
+          <span class="user-menu__name" dir="auto">{{ currentUser.name }}</span>
+          <span class="user-menu__email" dir="auto">{{ currentUser.email }}</span>
         </span>
         <button type="button" class="btn btn-ghost btn-sm user-menu__sign-out" (click)="signOut()">
           <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false">
@@ -37,6 +37,6 @@
   </div>
 </header>
 
-<main #main id="main-content" class="app-main" tabindex="-1">
+<main id="main-content" class="app-main" tabindex="-1">
   <router-outlet />
 </main>

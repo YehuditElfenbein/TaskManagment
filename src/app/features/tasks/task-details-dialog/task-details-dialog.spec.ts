@@ -49,7 +49,7 @@ describe('TaskDetailsDialog', () => {
     );
     expect(fields.get('Status')).toBe('In Progress');
     expect(fields.get('Priority')).toBe('Priority: High');
-    expect(fields.get('Assignee')).toBe('SC Shira Cohen');
+    expect(query(element, '.details__person bdi').textContent).toBe('Shira Cohen');
     expect(fields.get('Due date')).toBe('Wednesday, January 15, 2020 (overdue)');
     expect(fields.get('Created')).toContain('Nov 22, 2026');
     expect(query(element, '.details__description').textContent).toBe('Line one\nLine two');

@@ -24,7 +24,8 @@ The API server is a separate project that must never be modified.
 
 ## Checkpoints and hooks
 - Hooks live in `.githooks/`; enable them once with `git config core.hooksPath .githooks`.
-- pre-commit: blocks forbidden files, runs `ng build` and `npm run test:ci`.
+- pre-commit: blocks forbidden files and focused specs (`fdescribe`/`fit`), runs `ng build` and `npm run test:ci`
+  on the working tree (the checkpoint stages everything first). The checkpoint refuses to run without the hooks.
 - commit-msg: Conventional Commits (`feat|fix|chore|docs|style|refactor|test`), English only.
 - Checkpoint at the end of every stage, only when the app builds, runs and all tests pass.
 - Never use `--no-verify`, and never weaken tests or TypeScript settings to pass a hook.

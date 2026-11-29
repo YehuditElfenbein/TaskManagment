@@ -14,6 +14,17 @@
   min-inline-size: 0;
 }
 
+// Long names are shortened with an ellipsis so the trail never widens the page.
+.breadcrumbs__link,
+.breadcrumbs__current {
+  display: inline-block;
+  max-inline-size: 22ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
 .breadcrumbs__link {
   color: var(--color-text-muted);
   text-decoration: none;
@@ -26,19 +37,11 @@
 }
 
 .breadcrumbs__current {
-  max-inline-size: 22ch;
-  overflow: hidden;
   color: var(--color-text);
   font-weight: 500;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
+// "›" is a bidi-mirrored character, so the browser already turns it into "‹" in RTL text.
 .breadcrumbs__separator {
-  color: var(--color-border-strong);
-
-  :host-context([dir='rtl']) & {
-    display: inline-block;
-    transform: scaleX(-1);
-  }
+  color: var(--color-text-muted);
 }

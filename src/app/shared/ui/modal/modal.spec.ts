@@ -83,3 +83,23 @@ describe('Modal', () => {
     expect(dialog().open).toBeTrue();
   });
 });
+
+describe('Modal closed by the browser', () => {
+  it('reopens itself while busy so an in-flight save is not abandoned', async () => {
+    TestBed.configureTestingModule({ imports: [ModalHost], providers: [provideZonelessChangeDetection()] });
+    const fixture = TestBed.createComponent(ModalHost);
+    const host = fixture.componentInstance;
+    const element = fixture.nativeElement as HTMLElement;
+    host.open.set(true);
+    host.busy.set(true);
+    await fixture.whenStable();
+
+    const dialog = query<HTMLDialogElement>(element, 'dialog');
+    dialog.close();
+    dialog.dispatchEvent(new Event('close'));
+    await fixture.whenStable();
+
+    expect(dialog.open).toBeTrue();
+    expect(host.closeCount).toBe(0);
+  });
+});

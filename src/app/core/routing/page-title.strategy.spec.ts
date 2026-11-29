@@ -34,3 +34,24 @@ describe('PageTitleStrategy', () => {
     expect(TestBed.inject(Title).getTitle()).toBe('WolfTasks');
   });
 });
+
+describe('PageTitleStrategy with query parameters', () => {
+  it('keeps a title refined by the page when only query parameters change', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideZonelessChangeDetection(),
+        provideRouter([{ path: 'board', title: 'Task board', component: EmptyPage }]),
+        { provide: TitleStrategy, useClass: PageTitleStrategy },
+      ],
+    });
+    const harness = await RouterTestingHarness.create();
+    const title = TestBed.inject(Title);
+
+    await harness.navigateByUrl('/board');
+    expect(title.getTitle()).toBe('Task board | WolfTasks');
+    title.setTitle('Website Redesign board | WolfTasks');
+
+    await harness.navigateByUrl('/board?task=4');
+    expect(title.getTitle()).toBe('Website Redesign board | WolfTasks');
+  });
+});

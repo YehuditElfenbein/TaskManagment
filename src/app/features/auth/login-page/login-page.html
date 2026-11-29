@@ -17,7 +17,7 @@
         [attr.aria-describedby]="showError('email') ? 'login-email-error' : null"
       />
       @if (showError('email')) {
-        <p class="form-error" id="login-email-error">
+        <p class="form-error" role="alert" id="login-email-error">
           @if (form.controls.email.hasError('required')) {
             Enter your email address.
           } @else {
@@ -43,14 +43,13 @@
           type="button"
           class="password-field__toggle"
           aria-controls="login-password"
-          [attr.aria-pressed]="passwordVisible()"
           (click)="passwordVisible.set(!passwordVisible())"
         >
           {{ passwordVisible() ? 'Hide' : 'Show' }}<span class="visually-hidden"> password</span>
         </button>
       </div>
       @if (showError('password')) {
-        <p class="form-error" id="login-password-error">Enter your password.</p>
+        <p class="form-error" role="alert" id="login-password-error">Enter your password.</p>
       }
     </div>
 
@@ -65,6 +64,6 @@
 
   <p class="muted">
     New to WolfTasks?
-    <a routerLink="/register" [queryParams]="returnUrl() ? { returnUrl: returnUrl() } : {}">Create an account</a>
+    <a routerLink="/register" [queryParams]="returnUrlParams()">Create an account</a>
   </p>
 </app-auth-shell>

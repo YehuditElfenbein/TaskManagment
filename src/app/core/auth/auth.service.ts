@@ -73,14 +73,19 @@ export class AuthService {
     this.toast.info('Your session has expired. Please sign in again.');
   }
 
-  /** Reaction to a 401 from a protected endpoint: sign out and return to the login page. */
+  /**
+   * Reaction to a 401 from a protected endpoint: sign out and return to the login page.
+   * Several requests can fail together; only the first one (which ends the session) redirects.
+   */
   handleUnauthorized(): void {
-    this.endExpiredSession();
-    const currentUrl = this.router.url;
-    if (currentUrl.startsWith('/login')) {
+    if (!this.session()) {
       return;
     }
-    void this.router.navigate(['/login'], { queryParams: returnUrlParams(currentUrl) });
+    this.endExpiredSession();
+    const currentUrl = this.router.url;
+    if (!currentUrl.startsWith('/login')) {
+      void this.router.navigate(['/login'], { queryParams: returnUrlParams(currentUrl) });
+    }
   }
 
   private startSession(response: AuthResponse): void {

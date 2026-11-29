@@ -2,7 +2,14 @@
   @for (group of groups(); track group.politeness) {
     <div class="toasts__group" [attr.aria-live]="group.politeness" aria-relevant="additions text">
       @for (toast of group.toasts; track toast.id) {
-        <div class="toast" [class]="'toast--' + toast.kind">
+        <div
+          class="toast"
+          [class]="'toast--' + toast.kind"
+          (mouseenter)="pause(toast.id)"
+          (mouseleave)="resume(toast.id)"
+          (focusin)="pause(toast.id)"
+          (focusout)="resume(toast.id)"
+        >
           <span class="toast__icon" aria-hidden="true">
             @switch (toast.kind) {
               @case ('success') { &#10003; }
@@ -10,7 +17,7 @@
               @default { i }
             }
           </span>
-          <p class="toast__message">{{ toast.message }}</p>
+          <p class="toast__message" dir="auto">{{ toast.message }}</p>
           <button type="button" class="toast__close" aria-label="Dismiss notification" (click)="dismiss(toast.id)">
             <span aria-hidden="true">&times;</span>
           </button>

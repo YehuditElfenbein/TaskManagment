@@ -3,6 +3,7 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  Injector,
   OnInit,
   computed,
   inject,
@@ -74,6 +75,7 @@ export class TaskFormDialog implements OnInit {
   private readonly tasksService = inject(TasksService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
+  private readonly injector = inject(Injector);
 
   readonly projectId = input.required<number>();
   /** The task to edit; omit to create a new one. */
@@ -149,7 +151,7 @@ export class TaskFormDialog implements OnInit {
     if (this.form.invalid || this.dueDateIncomplete()) {
       this.form.markAllAsTouched();
       if (this.form.invalid) {
-        focusFirstInvalidControl(this.form, this.host);
+        focusFirstInvalidControl(this.form, this.host, this.injector);
       } else {
         this.host.querySelector<HTMLElement>('#task-due-date')?.focus();
       }

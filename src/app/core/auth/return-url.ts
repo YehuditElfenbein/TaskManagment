@@ -7,12 +7,21 @@ export function returnUrlParams(url: string): { returnUrl?: string } {
 }
 
 /**
- * Validates a `returnUrl` query param before navigating to it: only in-app absolute paths are
- * accepted, so a crafted link cannot redirect anywhere else.
+ * Returns `value` when it is a safe in-app path, otherwise null. Query params can arrive as
+ * arrays (`?returnUrl=a&returnUrl=b`), so anything that is not a single string is rejected.
+ * Only absolute in-app paths are accepted, so a crafted link cannot redirect anywhere else.
  */
-export function safeReturnUrl(url: string | null | undefined): string {
-  const isInAppPath = !!url && url.startsWith('/') && !url.startsWith('//') && !url.startsWith('/\\');
-  return isInAppPath && !isAuthPage(url) ? url : DEFAULT_URL;
+export function validReturnUrl(value: unknown): string | null {
+  if (typeof value !== 'string') {
+    return null;
+  }
+  const isInAppPath = value.startsWith('/') && !value.startsWith('//') && !value.startsWith('/\\');
+  return isInAppPath && !isAuthPage(value) ? value : null;
+}
+
+/** The page to open after signing in. */
+export function safeReturnUrl(value: unknown): string {
+  return validReturnUrl(value) ?? DEFAULT_URL;
 }
 
 function isAuthPage(url: string): boolean {

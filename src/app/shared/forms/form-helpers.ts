@@ -1,3 +1,4 @@
+import { Injector, afterNextRender } from '@angular/core';
 import { AbstractControl, FormGroup, ValidationErrors, ValidatorFn } from '@angular/forms';
 
 /** Like `Validators.required`, but whitespace-only text is also treated as empty. */
@@ -12,10 +13,15 @@ export function shouldShowError(control: AbstractControl, submitted: boolean): b
   return control.invalid && (control.touched || submitted);
 }
 
-/** Moves focus to the first invalid control (in declaration order) inside `host`. */
-export function focusFirstInvalidControl(form: FormGroup, host: HTMLElement): void {
+/**
+ * Moves focus to the first invalid control (in declaration order) inside `host`. It waits for the
+ * next render, so the error message already exists and screen readers read it with the field.
+ */
+export function focusFirstInvalidControl(form: FormGroup, host: HTMLElement, injector: Injector): void {
   const invalidName = Object.keys(form.controls).find((name) => form.controls[name].invalid);
   if (invalidName) {
-    host.querySelector<HTMLElement>(`[formControlName="${invalidName}"]`)?.focus();
+    afterNextRender(() => host.querySelector<HTMLElement>(`[formControlName="${invalidName}"]`)?.focus(), {
+      injector,
+    });
   }
 }

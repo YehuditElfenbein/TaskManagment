@@ -59,8 +59,18 @@ export class Modal {
     this.requestClose();
   }
 
-  /** The browser closed the dialog on its own (it may ignore a repeated preventDefault on Escape). */
+  /**
+   * The browser closed the dialog on its own (Chrome ignores a repeated preventDefault on Escape).
+   * While busy it is reopened, so an in-flight save is not abandoned; otherwise the parent closes it.
+   */
   protected onNativeClose(): void {
+    if (this.busy() && !this.destroyed) {
+      const dialog = this.dialog().nativeElement;
+      if (!dialog.open) {
+        dialog.showModal();
+      }
+      return;
+    }
     this.emitClosed();
   }
 

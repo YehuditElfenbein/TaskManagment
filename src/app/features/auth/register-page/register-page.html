@@ -17,7 +17,7 @@
         [attr.aria-describedby]="showError('name') ? 'register-name-error' : null"
       />
       @if (showError('name')) {
-        <p class="form-error" id="register-name-error">
+        <p class="form-error" role="alert" id="register-name-error">
           @if (form.controls.name.hasError('maxlength')) {
             Use at most {{ nameMaxLength }} characters.
           } @else {
@@ -40,7 +40,7 @@
         [attr.aria-describedby]="showError('email') ? 'register-email-error' : null"
       />
       @if (showError('email')) {
-        <p class="form-error" id="register-email-error">
+        <p class="form-error" role="alert" id="register-email-error">
           @if (form.controls.email.hasError('required')) {
             Enter your email address.
           } @else {
@@ -66,14 +66,13 @@
           type="button"
           class="password-field__toggle"
           aria-controls="register-password"
-          [attr.aria-pressed]="passwordVisible()"
           (click)="passwordVisible.set(!passwordVisible())"
         >
           {{ passwordVisible() ? 'Hide' : 'Show' }}<span class="visually-hidden"> password</span>
         </button>
       </div>
       @if (showError('password')) {
-        <p class="form-error" id="register-password-hint">
+        <p class="form-error" role="alert" id="register-password-hint">
           @if (form.controls.password.hasError('required')) {
             Choose a password.
           } @else {
@@ -96,6 +95,6 @@
 
   <p class="muted">
     Already have an account?
-    <a routerLink="/login" [queryParams]="returnUrl() ? { returnUrl: returnUrl() } : {}">Sign in</a>
+    <a routerLink="/login" [queryParams]="returnUrlParams()">Sign in</a>
   </p>
 </app-auth-shell>

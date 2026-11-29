@@ -1,7 +1,7 @@
 <article class="task-card" [class.is-pending]="pending()" [attr.aria-busy]="pending()" [attr.aria-labelledby]="titleId">
   <div class="task-card__header">
     <h3 class="task-card__title" [id]="titleId">
-      <button type="button" class="task-card__open" (click)="openRequested.emit()">{{ task().title }}</button>
+      <button type="button" class="task-card__open" dir="auto" (click)="openRequested.emit()">{{ task().title }}</button>
     </h3>
     <div class="task-card__actions">
       <button
@@ -30,7 +30,7 @@
   </div>
 
   @if (task().description) {
-    <p class="task-card__description">{{ task().description }}</p>
+    <p class="task-card__description" dir="auto">{{ task().description }}</p>
   }
 
   <div class="task-card__tags">
@@ -52,7 +52,7 @@
     <span class="task-card__assignee">
       @if (assigneeName(); as name) {
         <app-avatar [name]="name" size="sm" />
-        <span class="task-card__assignee-name"><span class="visually-hidden">Assigned to </span>{{ name }}</span>
+        <span class="task-card__assignee-name"><span class="visually-hidden">Assigned to </span><bdi>{{ name }}</bdi></span>
       } @else {
         <span class="muted">Unassigned</span>
       }

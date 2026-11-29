@@ -8,6 +8,8 @@
   --color-surface-hover: #f0f2f5;
   --color-border: #e3e6eb;
   --color-border-strong: #c9cfd8;
+  /* Form control boundaries: 3.3:1 on white, as WCAG 1.4.11 requires for inputs. */
+  --color-input-border: #858d9a;
   --color-text: #1f2328;
   --color-text-muted: #5b6370;
   --color-overlay: rgb(15 23 42 / 45%);

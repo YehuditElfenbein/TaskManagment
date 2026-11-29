@@ -1,4 +1,4 @@
-import { returnUrlParams, safeReturnUrl } from './return-url';
+import { returnUrlParams, safeReturnUrl, validReturnUrl } from './return-url';
 
 describe('return URL helpers', () => {
   it('accepts in-app paths', () => {
@@ -10,6 +10,13 @@ describe('return URL helpers', () => {
     for (const url of [undefined, null, '', 'teams', 'https://evil.example', '//evil.example', '/\\evil.example', '/login', '/register?returnUrl=%2Fteams']) {
       expect(safeReturnUrl(url)).withContext(String(url)).toBe('/teams');
     }
+  });
+
+  it('rejects values that are not a single string, such as a repeated query param', () => {
+    expect(validReturnUrl(['/teams', '/teams/2'])).toBeNull();
+    expect(safeReturnUrl(['/teams', '/teams/2'])).toBe('/teams');
+    expect(safeReturnUrl(42)).toBe('/teams');
+    expect(validReturnUrl('/teams/2')).toBe('/teams/2');
   });
 
   it('does not keep the root or auth pages as a return target', () => {

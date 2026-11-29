@@ -16,7 +16,7 @@
             @for (member of members(); track member.id) {
               <li class="members__item">
                 <app-avatar [name]="member.name" size="sm" />
-                <span class="members__name">{{ member.name }}</span>
+                <span class="members__name" dir="auto">{{ member.name }}</span>
                 @if (member.id === currentUserId()) {
                   <span class="tag tag-neutral">You</span>
                 }
@@ -59,7 +59,7 @@
                   </button>
                 </div>
                 @if (showSelectionError()) {
-                  <p class="form-error" id="member-user-help">Choose a person to add.</p>
+                  <p class="form-error" role="alert" id="member-user-help">Choose a person to add.</p>
                 } @else {
                   <p class="form-hint" id="member-user-help">
                     Members can see and edit every project and task of this team.
