@@ -1,0 +1,3 @@
+#!/bin/sh
+# Quality gate: forbidden files, ng build and unit tests. See scripts/hooks/pre-commit.mjs.
+exec node scripts/hooks/pre-commit.mjs

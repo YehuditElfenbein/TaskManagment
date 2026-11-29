@@ -1,0 +1,4 @@
+# Normalize line endings to LF everywhere. Hook scripts must stay LF to run under sh.
+* text=auto eol=lf
+*.ico binary
+*.png binary
