@@ -1,0 +1,21 @@
+<section class="toasts" aria-label="Notifications">
+  @for (group of groups(); track group.politeness) {
+    <div class="toasts__group" [attr.aria-live]="group.politeness" aria-relevant="additions text">
+      @for (toast of group.toasts; track toast.id) {
+        <div class="toast" [class]="'toast--' + toast.kind">
+          <span class="toast__icon" aria-hidden="true">
+            @switch (toast.kind) {
+              @case ('success') { &#10003; }
+              @case ('error') { ! }
+              @default { i }
+            }
+          </span>
+          <p class="toast__message">{{ toast.message }}</p>
+          <button type="button" class="toast__close" aria-label="Dismiss notification" (click)="dismiss(toast.id)">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+      }
+    </div>
+  }
+</section>

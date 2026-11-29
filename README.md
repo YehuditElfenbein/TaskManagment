@@ -46,7 +46,9 @@ and the `commit-msg` hook requires an English Conventional Commits message such 
 ```text
 scripts/            checkpoint script and Node implementations of the Git hooks
 .githooks/          hook entry points (enabled with core.hooksPath)
-src/app/            application source
+src/app/core/       app-wide services: HTTP config and errors, notifications, routing
+src/styles/         design tokens and global styles (logical CSS properties)
+src/environments/   API base URL
 docs/PROGRESS.md    plan, decisions and verified API notes
 ```
 

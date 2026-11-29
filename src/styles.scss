@@ -1,1 +1,6 @@
-/* You can add global styles to this file, and also import other style files */
+// Global design system. Component styles only add layout that is specific to them.
+@use 'styles/tokens';
+@use 'styles/base';
+@use 'styles/buttons';
+@use 'styles/forms';
+@use 'styles/layout';

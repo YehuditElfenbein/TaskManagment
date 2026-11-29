@@ -4,7 +4,7 @@
 - [x] 0. Environment and server check
 - [x] 1. Angular 20 workspace, Git and checkpoint tooling
 - [x] 2. CLAUDE.md, README.md and docs/PROGRESS.md
-- [ ] 3. Architecture and infrastructure
+- [x] 3. Architecture and infrastructure
 - [ ] 4. API models and services
 - [ ] 5. Authentication and route guards
 - [ ] 6. Layout and navigation
@@ -27,6 +27,10 @@
 - The checkpoint script unstages forbidden files instead of committing them, and the pre-commit hook repeats the check as a second line of defense.
 - The assignment `.docx` stays untracked through `.git/info/exclude`, a local-only setting.
 - No dev proxy: the server already sends `Access-Control-Allow-Origin: *` and allows `Authorization` in preflight.
+- Own lightweight design system (CSS custom properties, logical properties only) instead of a UI library, to keep dependencies minimal and the layout RTL-ready.
+- One `describeError` mapper turns every failure into a safe message; server texts are shown only for 400/409, never for 5xx.
+- Toasts live in two persistent live regions (assertive for errors, polite otherwise) so screen readers announce them reliably.
+- Route params reach pages as signal inputs (`withComponentInputBinding`), so deep links and back/forward reload the right data.
 
 ## API Notes
 Verified against the running server and its source code on 2026-11-26.
