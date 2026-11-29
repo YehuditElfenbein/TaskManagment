@@ -1,0 +1,66 @@
+<app-modal heading="Create a project" [busy]="submitting()" (closed)="closed.emit()">
+  <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <p class="muted">The project will belong to <strong>{{ teamName() }}</strong>.</p>
+
+    @if (errorMessage(); as message) {
+      <p class="form-alert" role="alert">{{ message }}</p>
+    }
+
+    <div class="form-field">
+      <label class="form-label" for="project-name">Project name</label>
+      <input
+        id="project-name"
+        class="form-control"
+        type="text"
+        formControlName="name"
+        autocomplete="off"
+        autofocus
+        [attr.maxlength]="nameMaxLength"
+        [attr.aria-invalid]="showError('name')"
+        [attr.aria-describedby]="showError('name') ? 'project-name-error' : null"
+      />
+      @if (showError('name')) {
+        <p class="form-error" id="project-name-error">
+          @if (form.controls.name.hasError('maxlength')) {
+            Use at most {{ nameMaxLength }} characters.
+          } @else {
+            Enter a project name.
+          }
+        </p>
+      }
+    </div>
+
+    <div class="form-field">
+      <label class="form-label" for="project-description">
+        Description <span class="form-label-note">(optional)</span>
+      </label>
+      <textarea
+        id="project-description"
+        class="form-control"
+        formControlName="description"
+        rows="4"
+        [attr.maxlength]="descriptionMaxLength"
+        [attr.aria-invalid]="showError('description')"
+        aria-describedby="project-description-help"
+      ></textarea>
+      @if (showError('description')) {
+        <p class="form-error" id="project-description-help">Use at most {{ descriptionMaxLength }} characters.</p>
+      } @else {
+        <p class="form-hint" id="project-description-help">What is this project about?</p>
+      }
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="btn btn-secondary" [disabled]="submitting()" (click)="closed.emit()">
+        Cancel
+      </button>
+      <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+        @if (submitting()) {
+          <span class="spinner" aria-hidden="true"></span> Creating…
+        } @else {
+          Create project
+        }
+      </button>
+    </div>
+  </form>
+</app-modal>

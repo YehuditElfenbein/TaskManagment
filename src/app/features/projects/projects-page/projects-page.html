@@ -1,0 +1,88 @@
+<div class="page">
+  <app-breadcrumbs class="page-breadcrumbs" [items]="breadcrumbs()" />
+
+  <header class="page-header">
+    <div class="page-header__text">
+      <h1>{{ heading() }}</h1>
+      @if (status() === 'ready') {
+        <p class="page-subtitle">
+          {{ projects().length }} {{ projects().length === 1 ? 'project' : 'projects' }} in this team
+        </p>
+      }
+    </div>
+    @if (status() === 'ready' && projects().length > 0) {
+      <button type="button" class="btn btn-primary" (click)="createDialogOpen.set(true)">
+        <span aria-hidden="true">+</span> New project
+      </button>
+    }
+  </header>
+
+  @switch (status()) {
+    @case ('loading') {
+      <app-loading-state label="Loading projects…" />
+    }
+    @case ('error') {
+      <app-error-state heading="Projects could not be loaded" [message]="errorMessage()" (retry)="retry()">
+        <a class="btn btn-ghost" routerLink="/teams">Back to teams</a>
+      </app-error-state>
+    }
+    @case ('not-found') {
+      <app-error-state
+        heading="This team is not available"
+        message="The team does not exist, or you are not one of its members."
+        [retryable]="false"
+      >
+        <a class="btn btn-primary" routerLink="/teams">Back to teams</a>
+      </app-error-state>
+    }
+    @default {
+      @if (projects().length === 0) {
+        <app-empty-state
+          heading="No projects yet"
+          message="Projects group the tasks your team works on. Create the first one to open its task board."
+        >
+          <button type="button" class="btn btn-primary" (click)="createDialogOpen.set(true)">
+            Create the first project
+          </button>
+        </app-empty-state>
+      } @else {
+        <ul class="card-grid" role="list" aria-label="Projects">
+          @for (project of projects(); track project.id) {
+            <li class="project-card card" [class.is-new]="project.id === highlightedProjectId()">
+              <div class="project-card__top">
+                <h2 class="project-card__name">
+                  <a class="project-card__link" [routerLink]="['/teams', project.team_id, 'projects', project.id, 'tasks']">
+                    {{ project.name }}
+                  </a>
+                </h2>
+                <span class="tag" [class.tag-success]="project.status === 'active'" [class.tag-neutral]="project.status !== 'active'">
+                  {{ project.status | titlecase }}
+                </span>
+              </div>
+              @if (project.description) {
+                <p class="project-card__description">{{ project.description }}</p>
+              } @else {
+                <p class="project-card__description muted">No description</p>
+              }
+              @if (project.created_at | serverDate; as createdAt) {
+                <p class="project-card__meta">Created {{ createdAt | date: 'mediumDate' }}</p>
+              }
+              <span class="project-card__cta" aria-hidden="true">
+                Open task board <span class="project-card__arrow">→</span>
+              </span>
+            </li>
+          }
+        </ul>
+      }
+    }
+  }
+</div>
+
+@if (createDialogOpen() ? team() : null; as currentTeam) {
+  <app-create-project-dialog
+    [teamId]="currentTeam.id"
+    [teamName]="currentTeam.name"
+    (closed)="createDialogOpen.set(false)"
+    (created)="onProjectCreated($event)"
+  />
+}

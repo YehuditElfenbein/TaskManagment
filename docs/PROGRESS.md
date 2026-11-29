@@ -10,7 +10,7 @@
 - [x] 6. Layout and navigation
 - [x] 7. Teams
 - [x] 8. Team members
-- [ ] 9. Projects
+- [x] 9. Projects
 - [ ] 10. Task board
 - [ ] 11. Create, edit and delete tasks
 - [ ] 12. Comments
@@ -46,6 +46,8 @@
 - After creating a team the list is fetched again, because the POST response has no `members_count`. A failed background refresh keeps the current list and shows a toast.
 - Adding members uses two server endpoints that are missing from the assignment table: `GET /api/users` lists the people to choose from and `GET /api/teams/:teamId/members` excludes current members. The role sent is always "member", because roles are neither returned nor enforced. Any member may add members, as on the server.
 - Feedback for actions inside a modal is also announced inside it, because the page behind a modal (including the toast region) is inert for screen readers.
+- Pages read their ids from the URL as signal inputs and reload in an effect, so deep links and back/forward always show the right data. Malformed ids show "not found" without calling the API; a team the user does not belong to shows "not available".
+- A created project is inserted into the list directly, because the POST response is the complete row. Document titles are refined with the team or project name once data has loaded.
 
 ## API Notes
 Verified against the running server and its source code on 2026-11-26.

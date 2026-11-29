@@ -29,6 +29,12 @@ export const routes: Routes = [
         title: 'Teams',
         loadComponent: () => import('./features/teams/teams-page/teams-page').then((m) => m.TeamsPage),
       },
+      {
+        path: 'teams/:teamId/projects',
+        title: 'Projects',
+        loadComponent: () =>
+          import('./features/projects/projects-page/projects-page').then((m) => m.ProjectsPage),
+      },
     ],
   },
   {
