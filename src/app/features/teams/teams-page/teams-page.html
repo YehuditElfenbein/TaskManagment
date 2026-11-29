@@ -45,7 +45,26 @@
                   </div>
                 }
               </dl>
-              <span class="team-card__cta" aria-hidden="true">View projects <span class="team-card__arrow">→</span></span>
+              <div class="team-card__footer">
+                <span class="team-card__cta" aria-hidden="true">View projects <span class="team-card__arrow">→</span></span>
+                <button
+                  type="button"
+                  class="btn btn-secondary btn-sm team-card__members"
+                  [attr.aria-label]="'Members of ' + team.name"
+                  (click)="membersTeam.set(team)"
+                >
+                  <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false">
+                    <path
+                      d="M7.5 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm-5 8a5 5 0 0 1 10 0M13.5 9a2.5 2.5 0 1 0 0-5M15 17h3a4.5 4.5 0 0 0-3.5-4.4"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                  Members
+                </button>
+              </div>
             </li>
           }
         </ul>
@@ -56,4 +75,8 @@
 
 @if (createDialogOpen()) {
   <app-create-team-dialog (closed)="createDialogOpen.set(false)" (created)="onTeamCreated($event)" />
+}
+
+@if (membersTeam(); as team) {
+  <app-team-members-dialog [team]="team" (closed)="membersTeam.set(null)" (membersChanged)="refresh()" />
 }

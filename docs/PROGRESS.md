@@ -9,7 +9,7 @@
 - [x] 5. Authentication and route guards
 - [x] 6. Layout and navigation
 - [x] 7. Teams
-- [ ] 8. Team members
+- [x] 8. Team members
 - [ ] 9. Projects
 - [ ] 10. Task board
 - [ ] 11. Create, edit and delete tasks
@@ -44,6 +44,8 @@
 - After moving to another page, focus goes to its h1 for keyboard and screen reader users; query-param-only changes keep focus. The skip link is handled in code because `<base href>` would turn `#main-content` into a navigation.
 - Dialogs use the native `<dialog>` element (focus trap, inert background, Escape) instead of a dialog library. Parents render them with `@if`, so every opening starts with a fresh form, and focus returns to the opener.
 - After creating a team the list is fetched again, because the POST response has no `members_count`. A failed background refresh keeps the current list and shows a toast.
+- Adding members uses two server endpoints that are missing from the assignment table: `GET /api/users` lists the people to choose from and `GET /api/teams/:teamId/members` excludes current members. The role sent is always "member", because roles are neither returned nor enforced. Any member may add members, as on the server.
+- Feedback for actions inside a modal is also announced inside it, because the page behind a modal (including the toast region) is inert for screen readers.
 
 ## API Notes
 Verified against the running server and its source code on 2026-11-26.

@@ -1,0 +1,53 @@
+.members {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.members__heading {
+  margin-block-end: var(--space-3);
+  font-size: var(--font-size-md);
+}
+
+.members__list {
+  display: grid;
+  gap: var(--space-1);
+  max-block-size: 16rem;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+}
+
+.members__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-md);
+
+  &:hover {
+    background: var(--color-surface-muted);
+  }
+}
+
+.members__name {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.members__add-row {
+  display: flex;
+  gap: var(--space-2);
+
+  .form-control {
+    flex: 1;
+    min-inline-size: 0;
+  }
+}
+
+// Always rendered (empty it takes no space) so screen readers track it as a live region.
+.members__added {
+  color: var(--color-success);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+}

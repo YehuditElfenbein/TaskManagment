@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 import { TEST_API_URL, provideApiTesting } from '../../../../testing/api-testing';
-import { click, query, submitForm, textOf, typeInto } from '../../../../testing/dom-testing';
+import { chooseOptionByLabel, click, query, submitForm, textOf, typeInto } from '../../../../testing/dom-testing';
 import { buildTeam } from '../../../../testing/fixtures';
 import { ToastService } from '../../../core/notifications/toast.service';
 import { TeamsPage } from './teams-page';
@@ -114,5 +114,45 @@ describe('TeamsPage', () => {
     expect(textOf(element)).toContain('Alpha Team');
     expect(element.querySelector('app-error-state')).toBeNull();
     expect(TestBed.inject(ToastService).toasts().some((toast) => toast.kind === 'error')).toBeTrue();
+  });
+});
+
+describe('TeamsPage members', () => {
+  const teamsUrl = `${TEST_API_URL}/api/teams`;
+
+  it('opens the members dialog of a team and refreshes counts after a member is added', async () => {
+    TestBed.configureTestingModule({
+      imports: [TeamsPage],
+      providers: [...provideApiTesting(), provideRouter([])],
+    });
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(TeamsPage);
+    const element = fixture.nativeElement as HTMLElement;
+    await fixture.whenStable();
+    http.expectOne(teamsUrl).flush([buildTeam({ id: 7, name: 'Core Team', members_count: 1 })]);
+    await fixture.whenStable();
+
+    const membersButton = query<HTMLButtonElement>(element, '.team-card__members');
+    expect(membersButton.getAttribute('aria-label')).toBe('Members of Core Team');
+    membersButton.click();
+    await fixture.whenStable();
+
+    http.expectOne(`${teamsUrl}/7/members`).flush([{ id: 3, name: 'QA Alpha' }]);
+    http.expectOne(`${TEST_API_URL}/api/users`).flush([{ id: 3, name: 'QA Alpha' }, { id: 5, name: 'Bob' }]);
+    await fixture.whenStable();
+    expect(textOf(query(element, 'dialog'))).toContain('Members of Core Team');
+
+    chooseOptionByLabel(element, '#member-user', 'Bob');
+    submitForm(element, 'app-team-members-dialog form');
+    await fixture.whenStable();
+    http.expectOne((req) => req.method === 'POST').flush(null, { status: 204, statusText: 'No Content' });
+    await fixture.whenStable();
+
+    http.expectOne((req) => req.method === 'GET' && req.url === teamsUrl).flush([
+      buildTeam({ id: 7, name: 'Core Team', members_count: 2 }),
+    ]);
+    await fixture.whenStable();
+    expect(textOf(query(element, '.team-card'))).toContain('2 members');
+    http.verify();
   });
 });

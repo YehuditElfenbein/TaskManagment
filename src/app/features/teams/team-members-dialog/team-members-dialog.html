@@ -1,0 +1,75 @@
+<app-modal [heading]="'Members of ' + team().name" [busy]="adding()" (closed)="closed.emit()">
+  @switch (status()) {
+    @case ('loading') {
+      <app-loading-state label="Loading members…" />
+    }
+    @case ('error') {
+      <app-error-state heading="Members could not be loaded" [message]="loadError()" (retry)="load()" />
+    }
+    @default {
+      <div class="members">
+        <section aria-labelledby="members-list-heading">
+          <h3 class="members__heading" id="members-list-heading">
+            Current members <span class="muted">({{ members().length }})</span>
+          </h3>
+          <ul class="members__list" role="list">
+            @for (member of members(); track member.id) {
+              <li class="members__item">
+                <app-avatar [name]="member.name" size="sm" />
+                <span class="members__name">{{ member.name }}</span>
+                @if (member.id === currentUserId()) {
+                  <span class="tag tag-neutral">You</span>
+                }
+              </li>
+            }
+          </ul>
+        </section>
+
+        <section aria-labelledby="add-member-heading">
+          <h3 class="members__heading" id="add-member-heading">Add a member</h3>
+          <p class="members__added" role="status">{{ addedMessage() }}</p>
+          @if (candidates().length === 0) {
+            <p class="muted">Everyone registered in WolfTasks is already a member of this team.</p>
+          } @else {
+            <form class="form" [formGroup]="addForm" (ngSubmit)="addMember()" novalidate>
+              @if (addError(); as message) {
+                <p class="form-alert" role="alert">{{ message }}</p>
+              }
+              <div class="form-field">
+                <label class="form-label" for="member-user">Person</label>
+                <div class="members__add-row">
+                  <select
+                    id="member-user"
+                    class="form-control"
+                    formControlName="userId"
+                    [attr.aria-invalid]="showSelectionError()"
+                    aria-describedby="member-user-help"
+                  >
+                    <option [ngValue]="null" disabled>Choose a person…</option>
+                    @for (candidate of candidates(); track candidate.id) {
+                      <option [ngValue]="candidate.id">{{ candidate.label }}</option>
+                    }
+                  </select>
+                  <button type="submit" class="btn btn-primary" [disabled]="adding()">
+                    @if (adding()) {
+                      <span class="spinner" aria-hidden="true"></span> Adding…
+                    } @else {
+                      Add
+                    }
+                  </button>
+                </div>
+                @if (showSelectionError()) {
+                  <p class="form-error" id="member-user-help">Choose a person to add.</p>
+                } @else {
+                  <p class="form-hint" id="member-user-help">
+                    Members can see and edit every project and task of this team.
+                  </p>
+                }
+              </div>
+            </form>
+          }
+        </section>
+      </div>
+    }
+  }
+</app-modal>

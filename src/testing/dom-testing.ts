@@ -32,3 +32,14 @@ export function click(host: ParentNode, selector: string): void {
 export function textOf(host: Element): string {
   return (host.textContent ?? '').replace(/\s+/g, ' ').trim();
 }
+
+/** Selects the option whose visible text is `label` (works with [ngValue] bindings). */
+export function chooseOptionByLabel(host: ParentNode, selector: string, label: string): void {
+  const select = query<HTMLSelectElement>(host, selector);
+  const option = Array.from(select.options).find((candidate) => candidate.textContent?.trim() === label);
+  if (!option) {
+    throw new Error(`No option labelled "${label}" in "${selector}"`);
+  }
+  select.value = option.value;
+  select.dispatchEvent(new Event('change'));
+}

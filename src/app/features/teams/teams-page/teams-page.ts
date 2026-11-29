@@ -10,6 +10,7 @@ import { EmptyState } from '../../../shared/ui/states/empty-state';
 import { ErrorState } from '../../../shared/ui/states/error-state';
 import { LoadingState } from '../../../shared/ui/states/loading-state';
 import { CreateTeamDialog } from '../create-team-dialog/create-team-dialog';
+import { TeamMembersDialog } from '../team-members-dialog/team-members-dialog';
 import { CreatedTeam, Team } from '../team.models';
 import { TeamsService } from '../teams.service';
 
@@ -20,7 +21,16 @@ const byName = (a: Team, b: Team): number =>
 
 @Component({
   selector: 'app-teams-page',
-  imports: [RouterLink, DatePipe, ServerDatePipe, LoadingState, ErrorState, EmptyState, CreateTeamDialog],
+  imports: [
+    RouterLink,
+    DatePipe,
+    ServerDatePipe,
+    LoadingState,
+    ErrorState,
+    EmptyState,
+    CreateTeamDialog,
+    TeamMembersDialog,
+  ],
   templateUrl: './teams-page.html',
   styleUrl: './teams-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -35,6 +45,8 @@ export class TeamsPage {
   protected readonly status = signal<LoadStatus>('loading');
   protected readonly errorMessage = signal('');
   protected readonly createDialogOpen = signal(false);
+  /** Team whose members dialog is open. */
+  protected readonly membersTeam = signal<Team | null>(null);
   /** Briefly highlights a team that was just created. */
   protected readonly highlightedTeamId = signal<number | null>(null);
 
@@ -51,6 +63,11 @@ export class TeamsPage {
     this.createDialogOpen.set(false);
     this.highlightedTeamId.set(team.id);
     this.toast.success(`Team "${team.name}" was created.`);
+    this.fetchTeams();
+  }
+
+  /** Reloads member counts after a change, keeping the current list on screen. */
+  protected refresh(): void {
     this.fetchTeams();
   }
 
