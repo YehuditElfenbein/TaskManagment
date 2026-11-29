@@ -1,8 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpTestingController, TestRequest } from '@angular/common/http/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { TEST_API_URL, provideApiTesting } from '../../../../testing/api-testing';
-import { query, textOf } from '../../../../testing/dom-testing';
+import { click, query, submitForm, textOf, typeInto } from '../../../../testing/dom-testing';
 import { buildProject, buildTask, buildTeam } from '../../../../testing/fixtures';
 import { ToastService } from '../../../core/notifications/toast.service';
 import { Task } from '../task.models';
@@ -172,5 +172,129 @@ describe('BoardPage', () => {
     expect(document.activeElement).toBe(query(element, '[data-task-id="1"] select'));
     patchFor(1).flush(buildTask({ id: 1, status: 'done' }));
     await fixture.whenStable();
+  });
+});
+
+describe('BoardPage task actions', () => {
+  const api = TEST_API_URL;
+  let fixture: ComponentFixture<BoardPage>;
+  let element: HTMLElement;
+  let http: HttpTestingController;
+  let router: Router;
+
+  beforeEach(async () => {
+    TestBed.configureTestingModule({
+      imports: [BoardPage],
+      providers: [...provideApiTesting(), provideRouter([])],
+    });
+    http = TestBed.inject(HttpTestingController);
+    router = TestBed.inject(Router);
+    spyOn(router, 'navigate').and.resolveTo(true);
+    fixture = TestBed.createComponent(BoardPage);
+    element = fixture.nativeElement as HTMLElement;
+    fixture.componentRef.setInput('teamId', '7');
+    fixture.componentRef.setInput('projectId', '2');
+    await fixture.whenStable();
+    http.expectOne(`${api}/api/teams`).flush([buildTeam({ id: 7, name: 'Core Team' })]);
+    http.expectOne(`${api}/api/projects`).flush([buildProject({ id: 2, team_id: 7, name: 'Website Redesign' })]);
+    http.expectOne((request) => request.url === `${api}/api/tasks`).flush([
+      buildTask({ id: 1, title: 'Gather requirements', status: 'todo' }),
+      buildTask({ id: 3, title: 'Research', status: 'done' }),
+    ]);
+    http.expectOne(`${api}/api/teams/7/members`).flush([{ id: 4, name: 'Shira Cohen' }]);
+    await fixture.whenStable();
+  });
+
+  afterEach(() => http.verify());
+
+  function toasts(): string[] {
+    return TestBed.inject(ToastService).toasts().map((toast) => toast.message);
+  }
+
+  it('creates a task from a column with that column preselected and shows it at once', async () => {
+    const addButtons = Array.from(element.querySelectorAll<HTMLButtonElement>('.board-column__add'));
+    expect(addButtons.map((button) => textOf(button))).toEqual([
+      '+ Add task to To Do',
+      '+ Add task to In Progress',
+      '+ Add task to Done',
+    ]);
+    addButtons[1].click();
+    await fixture.whenStable();
+    expect(query<HTMLSelectElement>(element, '#task-status').value).toBe('in_progress');
+
+    typeInto(element, '#task-title', 'Implement auth');
+    submitForm(element, 'app-task-form-dialog form');
+    await fixture.whenStable();
+    http
+      .expectOne((request) => request.method === 'POST')
+      .flush(buildTask({ id: 9, title: 'Implement auth', status: 'in_progress' }), { status: 201, statusText: 'Created' });
+    await fixture.whenStable();
+
+    expect(element.querySelector('app-task-form-dialog')).toBeNull();
+    expect(query(element, '[data-task-id="9"]').classList).toContain('is-new');
+    expect(textOf(query(element, '#column-title-in_progress'))).toBe('In Progress 1 task');
+    expect(toasts()).toContain('Task "Implement auth" was added.');
+  });
+
+  it('edits a task from its card and updates the board', async () => {
+    click(element, '[data-task-id="1"] [aria-label="Edit Gather requirements"]');
+    await fixture.whenStable();
+    typeInto(element, '#task-title', 'Gather all requirements');
+    submitForm(element, 'app-task-form-dialog form');
+    await fixture.whenStable();
+    const request = http.expectOne((req) => req.method === 'PATCH' && req.url === `${api}/api/tasks/1`);
+    expect(request.request.body).toEqual({ title: 'Gather all requirements' });
+    request.flush(buildTask({ id: 1, title: 'Gather all requirements', status: 'todo' }));
+    await fixture.whenStable();
+
+    expect(textOf(query(element, '[data-task-id="1"] h3'))).toBe('Gather all requirements');
+    expect(toasts()).toContain('Task "Gather all requirements" was updated.');
+  });
+
+  it('deletes a task only after confirmation', async () => {
+    click(element, '[data-task-id="3"] [aria-label="Delete Research"]');
+    await fixture.whenStable();
+    expect(textOf(query(element, 'app-confirm-dialog'))).toContain('“Research” will be deleted permanently');
+    http.expectNone((request) => request.method === 'DELETE');
+
+    click(element, 'app-confirm-dialog .btn-danger');
+    await fixture.whenStable();
+    const request = http.expectOne((req) => req.method === 'DELETE' && req.url === `${api}/api/tasks/3`);
+    request.flush(null, { status: 204, statusText: 'No Content' });
+    await fixture.whenStable();
+
+    expect(element.querySelector('[data-task-id="3"]')).toBeNull();
+    expect(element.querySelector('app-confirm-dialog')).toBeNull();
+    expect(toasts()).toContain('Task "Research" was deleted.');
+  });
+
+  it('keeps the task and the dialog open when deletion fails', async () => {
+    click(element, '[data-task-id="3"] [aria-label="Delete Research"]');
+    await fixture.whenStable();
+    click(element, 'app-confirm-dialog .btn-danger');
+    await fixture.whenStable();
+    http.expectOne((req) => req.method === 'DELETE').error(new ProgressEvent('error'));
+    await fixture.whenStable();
+
+    expect(element.querySelector('[data-task-id="3"]')).not.toBeNull();
+    expect(textOf(query(element, 'app-confirm-dialog [role="alert"]'))).toContain('Cannot reach the WolfTasks server');
+  });
+
+  it('opens task details through the ?task= query parameter', async () => {
+    click(element, '[data-task-id="1"] .task-card__open');
+    expect(router.navigate).toHaveBeenCalledWith([], jasmine.objectContaining({ queryParams: { task: 1 }, replaceUrl: false }));
+
+    fixture.componentRef.setInput('task', '1');
+    await fixture.whenStable();
+    expect(query(element, 'app-task-details-dialog .modal__title').textContent?.trim()).toBe('Gather requirements');
+  });
+
+  it('drops a ?task= that is not on the board and says so', async () => {
+    fixture.componentRef.setInput('task', '404');
+    await fixture.whenStable();
+
+    expect(element.querySelector('app-task-details-dialog')).toBeNull();
+    expect(router.navigate).toHaveBeenCalledWith([], jasmine.objectContaining({ queryParams: { task: null }, replaceUrl: true }));
+    expect(toasts()).toContain('That task is not on this board. It may have been deleted.');
   });
 });

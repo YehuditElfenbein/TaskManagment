@@ -1,0 +1,119 @@
+<app-modal [heading]="heading()" size="lg" [busy]="submitting()" (closed)="closed.emit()">
+  <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (errorMessage(); as message) {
+      <p class="form-alert" role="alert">{{ message }}</p>
+    }
+
+    <div class="form-field">
+      <label class="form-label" for="task-title">Title</label>
+      <input
+        id="task-title"
+        class="form-control"
+        type="text"
+        formControlName="title"
+        autocomplete="off"
+        autofocus
+        [attr.maxlength]="titleMaxLength"
+        [attr.aria-invalid]="showError('title')"
+        [attr.aria-describedby]="showError('title') ? 'task-title-error' : null"
+      />
+      @if (showError('title')) {
+        <p class="form-error" id="task-title-error">
+          @if (form.controls.title.hasError('maxlength')) {
+            Use at most {{ titleMaxLength }} characters.
+          } @else {
+            Enter a title for the task.
+          }
+        </p>
+      }
+    </div>
+
+    <div class="form-field">
+      <label class="form-label" for="task-description">
+        Description <span class="form-label-note">(optional)</span>
+      </label>
+      <textarea
+        id="task-description"
+        class="form-control"
+        formControlName="description"
+        rows="4"
+        [attr.maxlength]="descriptionMaxLength"
+        [attr.aria-invalid]="showError('description')"
+        [attr.aria-describedby]="showError('description') ? 'task-description-error' : null"
+      ></textarea>
+      @if (showError('description')) {
+        <p class="form-error" id="task-description-error">Use at most {{ descriptionMaxLength }} characters.</p>
+      }
+    </div>
+
+    <div class="form-row">
+      <div class="form-field">
+        <label class="form-label" for="task-status">Status</label>
+        <select id="task-status" class="form-control" formControlName="status">
+          @for (option of statusOptions(); track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="form-field">
+        <label class="form-label" for="task-priority">Priority</label>
+        <select id="task-priority" class="form-control" formControlName="priority">
+          @for (option of priorityOptions(); track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-field">
+        <label class="form-label" for="task-assignee">Assignee</label>
+        <select id="task-assignee" class="form-control" formControlName="assigneeId" aria-describedby="task-assignee-help">
+          <option [ngValue]="null">Unassigned</option>
+          @for (option of assigneeOptions(); track option.value) {
+            <option [ngValue]="option.value">{{ option.label }}</option>
+          }
+        </select>
+        <p class="form-hint" id="task-assignee-help">
+          @if (members().length === 0) {
+            Team members could not be loaded, so only the current assignee is available.
+          } @else {
+            Only members of this team can be assigned.
+          }
+        </p>
+      </div>
+
+      <div class="form-field">
+        <label class="form-label" for="task-due-date">
+          Due date <span class="form-label-note">(optional)</span>
+        </label>
+        <input
+          id="task-due-date"
+          class="form-control"
+          type="date"
+          formControlName="dueDate"
+          (input)="onDueDateInput($event)"
+          [attr.aria-invalid]="submitted() && dueDateIncomplete()"
+          [attr.aria-describedby]="submitted() && dueDateIncomplete() ? 'task-due-date-error' : null"
+        />
+        @if (submitted() && dueDateIncomplete()) {
+          <p class="form-error" id="task-due-date-error">Enter a complete date or clear the field.</p>
+        }
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="btn btn-secondary" [disabled]="submitting()" (click)="closed.emit()">
+        Cancel
+      </button>
+      <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+        @if (submitting()) {
+          <span class="spinner" aria-hidden="true"></span> Saving…
+        } @else {
+          {{ isEdit() ? 'Save changes' : 'Add task' }}
+        }
+      </button>
+    </div>
+  </form>
+</app-modal>

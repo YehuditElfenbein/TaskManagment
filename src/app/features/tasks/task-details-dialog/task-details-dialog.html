@@ -1,0 +1,77 @@
+<app-modal [heading]="task().title" variant="drawer" (closed)="closed.emit()">
+  <div class="details">
+    <div class="details__actions">
+      <button type="button" class="btn btn-secondary btn-sm" (click)="editRequested.emit()">
+        <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false">
+          <path d="M4 13.5V16h2.5L15 7.5 12.5 5 4 13.5ZM11.5 6l2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+        </svg>
+        Edit
+      </button>
+      <button type="button" class="btn btn-ghost btn-sm details__delete" (click)="deleteRequested.emit()">
+        <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false">
+          <path d="M4.5 6h11M8 6V4.5h4V6m-6 0 .7 9.5h6.6L14 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        Delete
+      </button>
+    </div>
+
+    <dl class="details__fields">
+      <div class="details__field">
+        <dt>Status</dt>
+        <dd><span class="tag tag-neutral">{{ statusLabel() }}</span></dd>
+      </div>
+      <div class="details__field">
+        <dt>Priority</dt>
+        <dd><app-task-priority-tag [priority]="task().priority" /></dd>
+      </div>
+      <div class="details__field">
+        <dt>Assignee</dt>
+        <dd>
+          @if (assigneeName(); as name) {
+            <span class="details__person"><app-avatar [name]="name" size="sm" /> {{ name }}</span>
+          } @else {
+            <span class="muted">Unassigned</span>
+          }
+        </dd>
+      </div>
+      <div class="details__field">
+        <dt>Due date</dt>
+        <dd>
+          @if (dueDate(); as due) {
+            <span [class.details__overdue]="overdue()">
+              {{ due | date: 'fullDate' }}
+              @if (overdue()) {
+                (overdue)
+              }
+            </span>
+          } @else {
+            <span class="muted">No due date</span>
+          }
+        </dd>
+      </div>
+      @if (task().created_at | serverDate; as createdAt) {
+        <div class="details__field">
+          <dt>Created</dt>
+          <dd>{{ createdAt | date: 'medium' }}</dd>
+        </div>
+      }
+      @if (task().updated_at | serverDate; as updatedAt) {
+        <div class="details__field">
+          <dt>Last updated</dt>
+          <dd>{{ updatedAt | date: 'medium' }}</dd>
+        </div>
+      }
+    </dl>
+
+    <section class="details__section" aria-labelledby="task-description-heading">
+      <h3 class="details__heading" id="task-description-heading">Description</h3>
+      @if (task().description) {
+        <p class="details__description">{{ task().description }}</p>
+      } @else {
+        <p class="muted">No description.</p>
+      }
+    </section>
+
+    <ng-content />
+  </div>
+</app-modal>

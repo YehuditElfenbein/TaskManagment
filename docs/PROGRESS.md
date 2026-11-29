@@ -12,7 +12,7 @@
 - [x] 8. Team members
 - [x] 9. Projects
 - [x] 10. Task board
-- [ ] 11. Create, edit and delete tasks
+- [x] 11. Create, edit and delete tasks
 - [ ] 12. Comments
 - [ ] 13. Design and responsiveness
 - [ ] 14. Tests and fixes
@@ -52,6 +52,9 @@
 - Priority tags use the server values (`low`, `normal`, `high`; the mock's "medium" does not exist) with semantic colors (high red, normal blue, low green), because the mock's colors are inconsistent.
 - Status changes are optimistic: the card moves, PATCH confirms, and the previous state is restored with a message on failure. A 404 removes the task (deleted elsewhere). One save per task at a time; the select stays focusable (`aria-disabled`) so keyboard focus can follow the card.
 - Board state lives in a page-scoped signal store (`TaskBoardStore`). Order inside a column is not persisted: `order_index` exists, but without a batch endpoint a reorder would need several non-atomic PATCH calls, so cards keep the server order.
+- One task form serves create (POST in camelCase, empty optional fields sent as null) and edit (PATCH in snake_case with only the changed fields; an unchanged edit sends nothing). Assignees are limited to team members, but an assignee who left the team stays selectable.
+- Task details open in a drawer bound to `?task=<id>`, so they can be linked and the Back button closes them; an unknown id is dropped from the URL with a message. Edit and delete dialogs stack on top of the drawer.
+- Deleting needs confirmation. A failure keeps the confirm dialog open with the reason; a 404 counts as already deleted.
 
 ## API Notes
 Verified against the running server and its source code on 2026-11-26.

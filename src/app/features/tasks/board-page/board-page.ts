@@ -1,3 +1,5 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { Location } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -13,14 +15,14 @@ import {
   untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { HttpErrorResponse } from '@angular/common/http';
 import { Title } from '@angular/platform-browser';
-import { RouterLink } from '@angular/router';
-import { Observable, Subscription, catchError, forkJoin, map, of } from 'rxjs';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Observable, Subscription, catchError, finalize, forkJoin, map, of } from 'rxjs';
 import { describeError } from '../../../core/http/http-error';
 import { ToastService } from '../../../core/notifications/toast.service';
 import { formatPageTitle } from '../../../core/routing/page-title.strategy';
 import { BreadcrumbItem, Breadcrumbs } from '../../../shared/ui/breadcrumbs/breadcrumbs';
+import { ConfirmDialog } from '../../../shared/ui/confirm-dialog/confirm-dialog';
 import { ErrorState } from '../../../shared/ui/states/error-state';
 import { LoadingState } from '../../../shared/ui/states/loading-state';
 import { parseId } from '../../../shared/utils/route-params';
@@ -31,11 +33,14 @@ import { TeamsService } from '../../teams/teams.service';
 import { UserSummary } from '../../users/user.models';
 import { TaskBoardStore } from '../task-board.store';
 import { TaskCard } from '../task-card/task-card';
+import { TaskDetailsDialog } from '../task-details-dialog/task-details-dialog';
+import { TaskFormDialog } from '../task-form-dialog/task-form-dialog';
 import { TASK_STATUS_LABELS, Task, TaskStatus } from '../task.models';
 import { TasksService } from '../tasks.service';
 
 type PageStatus = 'loading' | 'ready' | 'error' | 'not-found';
 type Outcome<T> = { readonly ok: true; readonly value: T } | { readonly ok: false; readonly error: unknown };
+type EditorState = { readonly mode: 'create'; readonly status: TaskStatus } | { readonly mode: 'edit'; readonly task: Task };
 
 interface RouteIds {
   readonly teamId: number | null;
@@ -52,11 +57,12 @@ function settle<T>(source: Observable<T>): Observable<Outcome<T>> {
 
 /**
  * Kanban board of one project (/teams/:teamId/projects/:projectId/tasks). Team, project and
- * tasks are all loaded from the URL, so the board works for deep links and back/forward.
+ * tasks are loaded from the URL, and the open task is kept in `?task=`, so deep links and the
+ * back/forward buttons work.
  */
 @Component({
   selector: 'app-board-page',
-  imports: [RouterLink, Breadcrumbs, LoadingState, ErrorState, TaskCard],
+  imports: [RouterLink, Breadcrumbs, LoadingState, ErrorState, ConfirmDialog, TaskCard, TaskDetailsDialog, TaskFormDialog],
   providers: [TaskBoardStore],
   templateUrl: './board-page.html',
   styleUrl: './board-page.scss',
@@ -68,16 +74,23 @@ export class BoardPage {
   private readonly tasksService = inject(TasksService);
   private readonly toast = inject(ToastService);
   private readonly title = inject(Title);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly location = inject(Location);
   private readonly destroyRef = inject(DestroyRef);
   private readonly injector = inject(Injector);
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
   private request?: Subscription;
+  /** True when this page pushed the `?task=` history entry, so closing can simply go back. */
+  private detailsInHistory = false;
+  private readonly deletedTaskIds = new Set<number>();
 
   protected readonly store = inject(TaskBoardStore);
 
-  /** `:teamId` and `:projectId` route parameters, bound by the router. */
+  /** `:teamId` and `:projectId` route parameters and the `?task=` query parameter, bound by the router. */
   readonly teamId = input.required<string>();
   readonly projectId = input.required<string>();
+  readonly taskParam = input<string | undefined>(undefined, { alias: 'task' });
 
   protected readonly status = signal<PageStatus>('loading');
   protected readonly errorMessage = signal('');
@@ -86,6 +99,11 @@ export class BoardPage {
   protected readonly members = signal<readonly UserSummary[]>([]);
   /** Read out by screen readers after a task moves (the board has no visual message for it). */
   protected readonly announcement = signal('');
+  protected readonly editor = signal<EditorState | null>(null);
+  protected readonly deleteTarget = signal<Task | null>(null);
+  protected readonly deleting = signal(false);
+  protected readonly deleteError = signal<string | null>(null);
+  protected readonly highlightedTaskId = signal<number | null>(null);
 
   private readonly memberNames = computed(() => new Map(this.members().map((member) => [member.id, member.name])));
   private readonly routeIds = computed<RouteIds>(
@@ -93,6 +111,10 @@ export class BoardPage {
     { equal: (a, b) => a.teamId === b.teamId && a.projectId === b.projectId },
   );
 
+  protected readonly selectedTask = computed(() => {
+    const taskId = parseId(this.taskParam());
+    return taskId === null ? null : (this.store.find(taskId) ?? null);
+  });
   protected readonly heading = computed(() => {
     const project = this.project();
     if (project) {
@@ -114,6 +136,22 @@ export class BoardPage {
       const ids = this.routeIds();
       untracked(() => this.load(ids));
     });
+
+    // A `?task=` that is not on this board (deleted, or a stale link) is dropped from the URL.
+    effect(() => {
+      const raw = this.taskParam();
+      if (this.status() !== 'ready' || raw === undefined || this.selectedTask()) {
+        return;
+      }
+      untracked(() => {
+        const taskId = parseId(raw);
+        if (taskId === null || !this.deletedTaskIds.has(taskId)) {
+          this.toast.info('That task is not on this board. It may have been deleted.');
+        }
+        this.detailsInHistory = false;
+        this.setTaskParam(null, true);
+      });
+    });
   }
 
   protected retry(): void {
@@ -127,13 +165,86 @@ export class BoardPage {
     return this.memberNames().get(task.assignee_id) ?? `User #${task.assignee_id}`;
   }
 
+  protected openDetails(task: Task): void {
+    this.detailsInHistory = true;
+    this.setTaskParam(task.id, false);
+  }
+
+  protected closeDetails(): void {
+    if (this.detailsInHistory) {
+      this.detailsInHistory = false;
+      this.location.back();
+    } else {
+      this.setTaskParam(null, true);
+    }
+  }
+
+  protected openCreate(status: TaskStatus): void {
+    this.editor.set({ mode: 'create', status });
+  }
+
+  protected openEdit(task: Task): void {
+    this.editor.set({ mode: 'edit', task });
+  }
+
+  protected onTaskSaved(task: Task): void {
+    const created = this.editor()?.mode === 'create';
+    this.editor.set(null);
+    this.store.upsert(task);
+    if (created) {
+      this.highlightedTaskId.set(task.id);
+      this.toast.success(`Task "${task.title}" was added.`);
+    } else {
+      this.toast.success(`Task "${task.title}" was updated.`);
+    }
+  }
+
+  protected onEditUnchanged(): void {
+    this.editor.set(null);
+    this.toast.info('No changes to save.');
+  }
+
+  protected requestDelete(task: Task): void {
+    this.deleteError.set(null);
+    this.deleteTarget.set(task);
+  }
+
+  protected cancelDelete(): void {
+    this.deleteTarget.set(null);
+  }
+
+  protected confirmDelete(): void {
+    const task = this.deleteTarget();
+    if (!task || this.deleting()) {
+      return;
+    }
+    this.deleting.set(true);
+    this.deleteError.set(null);
+    this.tasksService
+      .deleteTask(task.id)
+      .pipe(
+        finalize(() => this.deleting.set(false)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: () => this.finishDelete(task, `Task "${task.title}" was deleted.`),
+        error: (error: unknown) => {
+          if (error instanceof HttpErrorResponse && error.status === 404) {
+            this.finishDelete(task, `Task "${task.title}" had already been deleted.`);
+            return;
+          }
+          this.deleteError.set(describeError(error, { 403: 'You are no longer a member of this project’s team.' }));
+        },
+      });
+  }
+
   protected moveTask(task: Task, status: TaskStatus): void {
     const keepFocus = this.hasFocusInside(task.id);
     this.store
       .moveTask(task.id, status)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (updated) => this.announce(`${updated.title} moved to ${TASK_STATUS_LABELS[status]}.`),
+        next: (updated) => this.announcement.set(`${updated.title} moved to ${TASK_STATUS_LABELS[status]}.`),
         error: (error: unknown) => {
           if (error instanceof HttpErrorResponse && error.status === 404) {
             this.store.remove(task.id);
@@ -152,8 +263,29 @@ export class BoardPage {
     }
   }
 
+  private finishDelete(task: Task, message: string): void {
+    this.deletedTaskIds.add(task.id);
+    this.deleteTarget.set(null);
+    if (this.selectedTask()?.id === task.id) {
+      this.closeDetails();
+    }
+    this.store.remove(task.id);
+    this.toast.success(message);
+  }
+
+  private setTaskParam(taskId: number | null, replaceUrl: boolean): void {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { task: taskId },
+      queryParamsHandling: 'merge',
+      replaceUrl,
+    });
+  }
+
   private load({ teamId, projectId }: RouteIds): void {
     this.request?.unsubscribe();
+    this.editor.set(null);
+    this.deleteTarget.set(null);
     if (teamId === null || projectId === null) {
       this.showNotFound();
       return;
@@ -202,10 +334,6 @@ export class BoardPage {
     this.store.setTasks([]);
     this.status.set('not-found');
     this.title.setTitle(formatPageTitle('Project not found'));
-  }
-
-  private announce(message: string): void {
-    this.announcement.set(message);
   }
 
   private hasFocusInside(taskId: number): boolean {

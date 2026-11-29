@@ -27,11 +27,53 @@
   }
 }
 
+.task-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
 .task-card__title {
+  min-inline-size: 0;
   font-size: var(--font-size-md);
   font-weight: 600;
   line-height: 1.35;
   overflow-wrap: anywhere;
+}
+
+// Title button that opens the details; looks like text until hovered or focused.
+.task-card__open {
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--color-primary);
+    text-decoration: underline;
+  }
+}
+
+.task-card__actions {
+  display: flex;
+  flex-shrink: 0;
+  margin-block-start: calc(-1 * var(--space-1));
+  margin-inline-end: calc(-1 * var(--space-2));
+}
+
+.task-card__action {
+  inline-size: 2rem;
+  min-block-size: 2rem;
+}
+
+.task-card__action--danger:hover:not(:disabled) {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
 }
 
 .task-card__description {

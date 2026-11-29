@@ -25,6 +25,9 @@ export class TaskCard {
   /** A save is in flight for this task. */
   readonly pending = input(false);
   readonly statusChange = output<TaskStatus>();
+  readonly openRequested = output<void>();
+  readonly editRequested = output<void>();
+  readonly deleteRequested = output<void>();
 
   protected readonly statuses = TASK_STATUSES;
   protected readonly statusLabels = TASK_STATUS_LABELS;

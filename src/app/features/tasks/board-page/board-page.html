@@ -8,6 +8,11 @@
         <p class="page-subtitle board__description">{{ description }}</p>
       }
     </div>
+    @if (status() === 'ready') {
+      <button type="button" class="btn btn-primary" (click)="openCreate('todo')">
+        <span aria-hidden="true">+</span> Add task
+      </button>
+    }
   </header>
 
   <p class="visually-hidden" role="status">{{ announcement() }}</p>
@@ -48,16 +53,25 @@
             } @else {
               <ul class="board-column__list" role="list">
                 @for (task of column.tasks; track task.id) {
-                  <li [attr.data-task-id]="task.id">
+                  <li [attr.data-task-id]="task.id" [class.is-new]="task.id === highlightedTaskId()">
                     <app-task-card
                       [task]="task"
                       [assigneeName]="assigneeName(task)"
                       [pending]="store.pendingIds().has(task.id)"
                       (statusChange)="moveTask(task, $event)"
+                      (openRequested)="openDetails(task)"
+                      (editRequested)="openEdit(task)"
+                      (deleteRequested)="requestDelete(task)"
                     />
                   </li>
                 }
               </ul>
+            }
+
+            @if (column.key !== 'other') {
+              <button type="button" class="board-column__add" (click)="openCreate(column.key)">
+                <span aria-hidden="true">+</span> Add task<span class="visually-hidden"> to {{ column.title }}</span>
+              </button>
             }
           </section>
         }
@@ -65,3 +79,38 @@
     }
   }
 </div>
+
+@if (selectedTask(); as task) {
+  <app-task-details-dialog
+    [task]="task"
+    [assigneeName]="assigneeName(task)"
+    (closed)="closeDetails()"
+    (editRequested)="openEdit(task)"
+    (deleteRequested)="requestDelete(task)"
+  />
+}
+
+@if (editor(); as state) {
+  @if (project(); as currentProject) {
+    <app-task-form-dialog
+      [projectId]="currentProject.id"
+      [task]="state.mode === 'edit' ? state.task : null"
+      [defaultStatus]="state.mode === 'create' ? state.status : 'todo'"
+      [members]="members()"
+      (closed)="editor.set(null)"
+      (saved)="onTaskSaved($event)"
+      (unchanged)="onEditUnchanged()"
+    />
+  }
+}
+
+@if (deleteTarget(); as task) {
+  <app-confirm-dialog
+    heading="Delete this task?"
+    [message]="'“' + task.title + '” will be deleted permanently, together with its comments. This cannot be undone.'"
+    [busy]="deleting()"
+    [errorMessage]="deleteError()"
+    (confirmed)="confirmDelete()"
+    (closed)="cancelDelete()"
+  />
+}

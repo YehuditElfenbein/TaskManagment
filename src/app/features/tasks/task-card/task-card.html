@@ -1,5 +1,33 @@
 <article class="task-card" [class.is-pending]="pending()" [attr.aria-busy]="pending()" [attr.aria-labelledby]="titleId">
-  <h3 class="task-card__title" [id]="titleId">{{ task().title }}</h3>
+  <div class="task-card__header">
+    <h3 class="task-card__title" [id]="titleId">
+      <button type="button" class="task-card__open" (click)="openRequested.emit()">{{ task().title }}</button>
+    </h3>
+    <div class="task-card__actions">
+      <button
+        type="button"
+        class="btn btn-ghost btn-icon task-card__action"
+        [attr.aria-label]="'Edit ' + task().title"
+        [disabled]="pending()"
+        (click)="editRequested.emit()"
+      >
+        <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false">
+          <path d="M4 13.5V16h2.5L15 7.5 12.5 5 4 13.5ZM11.5 6l2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        class="btn btn-ghost btn-icon task-card__action task-card__action--danger"
+        [attr.aria-label]="'Delete ' + task().title"
+        [disabled]="pending()"
+        (click)="deleteRequested.emit()"
+      >
+        <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false">
+          <path d="M4.5 6h11M8 6V4.5h4V6m-6 0 .7 9.5h6.6L14 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+    </div>
+  </div>
 
   @if (task().description) {
     <p class="task-card__description">{{ task().description }}</p>

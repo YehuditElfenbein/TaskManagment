@@ -83,3 +83,38 @@
     min-block-size: 0;
   }
 }
+
+// "+ Add task" at the bottom of each column, as in the design.
+.board-column__add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-block-size: 2.75rem;
+  inline-size: 100%;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: 0.9375rem;
+  cursor: pointer;
+  transition:
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+
+  &:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+  }
+}
+
+.board-column__list > li.is-new {
+  border-radius: var(--radius-md);
+  animation: highlight 2.4s ease-out;
+}
+
+@keyframes highlight {
+  from {
+    box-shadow: 0 0 0 3px var(--color-primary-soft);
+  }
+}
