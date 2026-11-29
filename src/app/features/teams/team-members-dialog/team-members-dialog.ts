@@ -2,7 +2,10 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
+  Injector,
   OnInit,
+  afterNextRender,
   computed,
   inject,
   input,
@@ -59,6 +62,8 @@ export class TeamMembersDialog implements OnInit {
   private readonly toast = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly currentUser = inject(AuthService).currentUser;
+  private readonly injector = inject(Injector);
+  private readonly host: HTMLElement = inject(ElementRef).nativeElement;
 
   readonly team = input.required<Team>();
   readonly closed = output<void>();
@@ -83,6 +88,20 @@ export class TeamMembersDialog implements OnInit {
   protected readonly addError = signal<string | null>(null);
   /** Announced inside the dialog: the page behind a modal is inert, so toasts are not read out. */
   protected readonly addedMessage = signal('');
+
+  /**
+   * The submit button can disappear (no one left to add), so focus goes back to the select,
+   * or to the section heading when the form is gone.
+   */
+  private keepFocusAfterAdding(): void {
+    afterNextRender(
+      () => {
+        const target = this.host.querySelector<HTMLElement>('#member-user') ?? this.host.querySelector<HTMLElement>('#add-member-heading');
+        target?.focus();
+      },
+      { injector: this.injector },
+    );
+  }
 
   ngOnInit(): void {
     this.load();
@@ -140,6 +159,7 @@ export class TeamMembersDialog implements OnInit {
           this.addedMessage.set(message);
           this.toast.success(message);
           this.membersChanged.emit();
+          this.keepFocusAfterAdding();
         },
         error: (error: unknown) => this.addError.set(describeError(error)),
       });

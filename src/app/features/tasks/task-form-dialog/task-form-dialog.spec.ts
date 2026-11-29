@@ -67,6 +67,7 @@ describe('TaskFormDialog', () => {
   let http: HttpTestingController;
   let saved: Task[];
   let unchangedCount: number;
+  let missing: Task[];
 
   async function render(task: Task | null = null, defaultStatus: 'todo' | 'in_progress' | 'done' = 'todo'): Promise<void> {
     fixture = TestBed.createComponent(TaskFormDialog);
@@ -79,6 +80,8 @@ describe('TaskFormDialog', () => {
     unchangedCount = 0;
     fixture.componentInstance.saved.subscribe((value) => saved.push(value));
     fixture.componentInstance.unchanged.subscribe(() => unchangedCount++);
+    missing = [];
+    fixture.componentInstance.missing.subscribe((task) => missing.push(task));
     await fixture.whenStable();
   }
 
@@ -174,7 +177,7 @@ describe('TaskFormDialog', () => {
     expect(query<HTMLSelectElement>(element, '#task-assignee').selectedOptions[0].textContent?.trim()).toBe('User #99');
   });
 
-  it('explains that the task was deleted meanwhile (404)', async () => {
+  it('reports a task that was deleted meanwhile (404) so the board can remove it', async () => {
     await render(buildTask({ id: 10, title: 'Old' }));
     typeInto(element, '#task-title', 'New');
     submitForm(element);
@@ -182,7 +185,7 @@ describe('TaskFormDialog', () => {
     http.expectOne(`${tasksUrl}/10`).flush({ error: 'Task not found' }, { status: 404, statusText: 'Not Found' });
     await fixture.whenStable();
 
-    expect(query(element, '[role="alert"]').textContent).toContain('This task no longer exists.');
+    expect(missing.map((task) => task.id)).toEqual([10]);
     expect(saved).toEqual([]);
   });
 });

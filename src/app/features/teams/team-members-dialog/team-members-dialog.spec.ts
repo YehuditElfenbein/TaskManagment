@@ -138,3 +138,31 @@ describe('TeamMembersDialog', () => {
     expect(textOf(element)).toContain('Current members (1)');
   });
 });
+
+describe('TeamMembersDialog focus after adding', () => {
+  it('moves focus to the section heading when nobody is left to add', async () => {
+    sessionStorage.setItem(
+      'wolftasks.session',
+      JSON.stringify({ token: buildTokenExpiringIn(3600), user: buildAuthUser({ id: 3, name: 'QA Alpha' }) }),
+    );
+    TestBed.configureTestingModule({ imports: [TeamMembersDialog], providers: provideApiTesting() });
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(TeamMembersDialog);
+    fixture.componentRef.setInput('team', buildTeam({ id: 7, name: 'Core Team' }));
+    const element = fixture.nativeElement as HTMLElement;
+    await fixture.whenStable();
+    http.expectOne(`${TEST_API_URL}/api/teams/7/members`).flush([{ id: 3, name: 'QA Alpha' }]);
+    http.expectOne(`${TEST_API_URL}/api/users`).flush([{ id: 3, name: 'QA Alpha' }, { id: 5, name: 'Bob' }]);
+    await fixture.whenStable();
+
+    chooseOptionByLabel(element, '#member-user', 'Bob');
+    submitForm(element);
+    await fixture.whenStable();
+    http.expectOne((req) => req.method === 'POST').flush(null, { status: 204, statusText: 'No Content' });
+    await fixture.whenStable();
+
+    expect(document.activeElement?.id).toBe('add-member-heading');
+    http.verify();
+    sessionStorage.clear();
+  });
+});

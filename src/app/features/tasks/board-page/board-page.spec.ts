@@ -376,3 +376,64 @@ describe('BoardPage drag and drop', () => {
     expect(lists[0].enterPredicate(drag, lists[0])).toBeTrue();
   });
 });
+
+describe('BoardPage when tasks disappear', () => {
+  const api = TEST_API_URL;
+  let fixture: ComponentFixture<BoardPage>;
+  let element: HTMLElement;
+  let http: HttpTestingController;
+  let router: Router;
+
+  beforeEach(async () => {
+    TestBed.configureTestingModule({
+      imports: [BoardPage],
+      providers: [...provideApiTesting(), provideRouter([])],
+    });
+    http = TestBed.inject(HttpTestingController);
+    router = TestBed.inject(Router);
+    spyOn(router, 'navigate').and.resolveTo(true);
+    fixture = TestBed.createComponent(BoardPage);
+    element = fixture.nativeElement as HTMLElement;
+    fixture.componentRef.setInput('teamId', '7');
+    fixture.componentRef.setInput('projectId', '2');
+    await fixture.whenStable();
+    http.expectOne(`${api}/api/teams`).flush([buildTeam({ id: 7 })]);
+    http.expectOne(`${api}/api/projects`).flush([buildProject({ id: 2, team_id: 7 })]);
+    http.expectOne((request) => request.url === `${api}/api/tasks`).flush([buildTask({ id: 1, title: 'Gather requirements' })]);
+    http.expectOne(`${api}/api/teams/7/members`).flush([]);
+    await fixture.whenStable();
+  });
+
+  afterEach(() => http.verify());
+
+  it('removes a task whose edit returns 404 and explains why', async () => {
+    click(element, '[data-task-id="1"] [aria-label="Edit Gather requirements"]');
+    await fixture.whenStable();
+    typeInto(element, '#task-title', 'Renamed');
+    submitForm(element, 'app-task-form-dialog form');
+    await fixture.whenStable();
+    http.expectOne((req) => req.method === 'PATCH').flush({ error: 'Task not found' }, { status: 404, statusText: 'Not Found' });
+    await fixture.whenStable();
+
+    expect(element.querySelector('app-task-form-dialog')).toBeNull();
+    expect(element.querySelector('[data-task-id="1"]')).toBeNull();
+    expect(TestBed.inject(ToastService).toasts()[0].message).toContain('no longer exists');
+  });
+
+  it('closes the details of a deleted task with a single URL replacement', async () => {
+    fixture.componentRef.setInput('task', '1');
+    await fixture.whenStable();
+    http.expectOne((request) => request.url === `${api}/api/comments`).flush([]);
+    click(element, 'app-task-details-dialog .details__delete');
+    await fixture.whenStable();
+    click(element, 'app-confirm-dialog .btn-danger');
+    await fixture.whenStable();
+    http.expectOne((req) => req.method === 'DELETE').flush(null, { status: 204, statusText: 'No Content' });
+    await fixture.whenStable();
+
+    const calls = (router.navigate as jasmine.Spy).calls.allArgs();
+    expect(calls).toEqual([[[], jasmine.objectContaining({ queryParams: { task: null }, replaceUrl: true })]]);
+    expect(element.querySelector('[data-task-id="1"]')).toBeNull();
+    expect(TestBed.inject(ToastService).toasts().map((toast) => toast.message)).toEqual(['Task "Gather requirements" was deleted.']);
+  });
+});

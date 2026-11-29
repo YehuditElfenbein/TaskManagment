@@ -26,7 +26,7 @@
         </section>
 
         <section aria-labelledby="add-member-heading">
-          <h3 class="members__heading" id="add-member-heading">Add a member</h3>
+          <h3 class="members__heading" id="add-member-heading" tabindex="-1">Add a member</h3>
           <p class="members__added" role="status">{{ addedMessage() }}</p>
           @if (candidates().length === 0) {
             <p class="muted">Everyone registered in WolfTasks is already a member of this team.</p>

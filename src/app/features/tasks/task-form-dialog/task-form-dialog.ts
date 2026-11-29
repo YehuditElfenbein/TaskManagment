@@ -88,6 +88,8 @@ export class TaskFormDialog implements OnInit {
   readonly saved = output<Task>();
   /** Emitted on submit when an edit changed nothing. */
   readonly unchanged = output<void>();
+  /** The edited task no longer exists on the server (404). */
+  readonly missing = output<Task>();
 
   protected readonly titleMaxLength = TASK_TITLE_MAX_LENGTH;
   protected readonly descriptionMaxLength = TASK_DESCRIPTION_MAX_LENGTH;
@@ -193,11 +195,13 @@ export class TaskFormDialog implements OnInit {
       .subscribe({
         next: (saved) => this.saved.emit(saved),
         error: (error: unknown) => {
-          const deleted = error instanceof HttpErrorResponse && error.status === 404 && task !== null;
+          if (task && error instanceof HttpErrorResponse && error.status === 404) {
+            // The board removes the task and closes this dialog.
+            this.missing.emit(task);
+            return;
+          }
           this.errorMessage.set(
-            deleted
-              ? 'This task no longer exists. It may have been deleted by a teammate.'
-              : describeError(error, { 403: 'You are no longer a member of this project’s team.' }),
+            describeError(error, { 403: 'You are no longer a member of this project’s team.' }),
           );
         },
       });

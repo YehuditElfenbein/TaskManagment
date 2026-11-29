@@ -100,6 +100,8 @@ export class BoardPage {
   /** True when this page pushed the `?task=` history entry, so closing can simply go back. */
   private detailsInHistory = false;
   private readonly deletedTaskIds = new Set<number>();
+  /** Id of a deleted task whose ?task= is being removed from the URL. */
+  private clearingTaskId: number | null = null;
 
   protected readonly store = inject(TaskBoardStore);
 
@@ -160,16 +162,23 @@ export class BoardPage {
     // A `?task=` that is not on this board (deleted, or a stale link) is dropped from the URL.
     effect(() => {
       const raw = this.taskParam();
-      if (this.status() !== 'ready' || raw === undefined || this.selectedTask()) {
+      if (raw === undefined) {
+        this.clearingTaskId = null;
+        return;
+      }
+      if (this.status() !== 'ready' || this.selectedTask()) {
         return;
       }
       untracked(() => {
         const taskId = parseId(raw);
+        if (taskId !== null && taskId === this.clearingTaskId) {
+          return; // finishDelete is already removing ?task= from the URL
+        }
         if (taskId === null || !this.deletedTaskIds.has(taskId)) {
           this.toast.info('That task is not on this board. It may have been deleted.');
         }
         this.detailsInHistory = false;
-        this.setTaskParam(null, true);
+        void this.setTaskParam(null, true);
       });
     });
   }
@@ -187,7 +196,7 @@ export class BoardPage {
 
   protected openDetails(task: Task): void {
     this.detailsInHistory = true;
-    this.setTaskParam(task.id, false);
+    void this.setTaskParam(task.id, false);
   }
 
   protected closeDetails(): void {
@@ -195,7 +204,7 @@ export class BoardPage {
       this.detailsInHistory = false;
       this.location.back();
     } else {
-      this.setTaskParam(null, true);
+      void this.setTaskParam(null, true);
     }
   }
 
@@ -296,14 +305,25 @@ export class BoardPage {
     this.deletedTaskIds.add(task.id);
     this.deleteTarget.set(null);
     if (this.selectedTask()?.id === task.id) {
-      this.closeDetails();
+      // Replace the URL (instead of going back) so only one navigation removes ?task=.
+      this.detailsInHistory = false;
+      this.clearingTaskId = task.id;
+      void this.setTaskParam(null, true);
     }
     this.store.remove(task.id);
     this.toast.success(message);
   }
 
-  private setTaskParam(taskId: number | null, replaceUrl: boolean): void {
-    void this.router.navigate([], {
+  /** The task disappeared while it was being edited (deleted elsewhere). */
+  protected onEditedTaskMissing(task: Task): void {
+    this.editor.set(null);
+    this.deletedTaskIds.add(task.id);
+    this.store.remove(task.id);
+    this.toast.error(`"${task.title}" no longer exists. A teammate may have deleted it.`);
+  }
+
+  private setTaskParam(taskId: number | null, replaceUrl: boolean): Promise<boolean> {
+    return this.router.navigate([], {
       relativeTo: this.route,
       queryParams: { task: taskId },
       queryParamsHandling: 'merge',
