@@ -14,3 +14,9 @@
   font-weight: 700;
   letter-spacing: -0.01em;
 }
+
+@media (max-width: 40rem) {
+  :host(.brand-logo--collapsible) .brand-logo__name {
+    display: none;
+  }
+}

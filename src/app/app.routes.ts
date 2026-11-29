@@ -17,10 +17,24 @@ export const routes: Routes = [
       import('./features/auth/register-page/register-page').then((m) => m.RegisterPage),
   },
   {
-    path: 'teams',
-    title: 'Teams',
+    // Signed-in area: every child page renders inside the shell (header, navigation, main).
+    path: '',
     canActivate: [authGuard],
-    loadComponent: () => import('./features/teams/teams-page/teams-page').then((m) => m.TeamsPage),
+    canActivateChild: [authGuard],
+    loadComponent: () =>
+      import('./core/layout/shell-layout/shell-layout').then((m) => m.ShellLayout),
+    children: [
+      {
+        path: 'teams',
+        title: 'Teams',
+        loadComponent: () => import('./features/teams/teams-page/teams-page').then((m) => m.TeamsPage),
+      },
+    ],
   },
-  { path: '**', redirectTo: 'teams' },
+  {
+    path: '**',
+    title: 'Page not found',
+    loadComponent: () =>
+      import('./core/layout/not-found-page/not-found-page').then((m) => m.NotFoundPage),
+  },
 ];

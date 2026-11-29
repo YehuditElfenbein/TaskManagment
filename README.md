@@ -58,6 +58,7 @@ docs/PROGRESS.md    plan, decisions and verified API notes
 ## Features
 - Sign in and registration with validation, clear error messages and a return to the requested page.
 - Protected routes; expired or rejected sessions sign the user out automatically.
+- App shell with skip link, navigation, signed-in user with sign out, breadcrumbs and a 404 page.
 
 Work in progress. See `docs/PROGRESS.md` for the current stage.
 

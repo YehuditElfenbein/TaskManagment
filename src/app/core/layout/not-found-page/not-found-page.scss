@@ -1,0 +1,22 @@
+.not-found {
+  display: grid;
+  place-items: center;
+  min-block-size: 100vh;
+  padding: var(--space-4);
+}
+
+.not-found__card {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  inline-size: min(100%, 28rem);
+  padding: var(--space-8);
+  text-align: center;
+}
+
+.not-found__code {
+  color: var(--color-primary);
+  font-size: 3.5rem;
+  font-weight: 700;
+  line-height: 1;
+}

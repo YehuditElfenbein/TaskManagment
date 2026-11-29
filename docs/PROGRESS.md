@@ -7,7 +7,7 @@
 - [x] 3. Architecture and infrastructure
 - [x] 4. API models and services
 - [x] 5. Authentication and route guards
-- [ ] 6. Layout and navigation
+- [x] 6. Layout and navigation
 - [ ] 7. Teams
 - [ ] 8. Team members
 - [ ] 9. Projects
@@ -39,6 +39,9 @@
 - The JWT `exp` claim is read (not verified) to stop sending expired tokens. A 401 signs out once and returns to /login with a `returnUrl`; a 403 never signs out and is shown by the screen.
 - `returnUrl` only accepts in-app paths, so a crafted link cannot redirect outside the app.
 - Client validation: valid email and non-blank name; a 6-character minimum password on registration only, because the server has no password rules and existing accounts must still sign in.
+- Signed-in pages render inside a lazily loaded shell route (canActivate + canActivateChild). Unknown URLs show a standalone 404 that works signed in or out.
+- The header only shows working navigation (Teams). The mock's Dashboard and Settings items are left out because the API has no such features.
+- After moving to another page, focus goes to its h1 for keyboard and screen reader users; query-param-only changes keep focus. The skip link is handled in code because `<base href>` would turn `#main-content` into a navigation.
 
 ## API Notes
 Verified against the running server and its source code on 2026-11-26.

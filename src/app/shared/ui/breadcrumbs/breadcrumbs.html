@@ -1,0 +1,17 @@
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <ol class="breadcrumbs__list" role="list">
+    @for (item of items(); track $index; let last = $last) {
+      <li class="breadcrumbs__item">
+        @if (!last && item.link) {
+          <a class="breadcrumbs__link" [routerLink]="item.link">{{ item.label }}</a>
+          <span class="breadcrumbs__separator" aria-hidden="true">›</span>
+        } @else {
+          <span class="breadcrumbs__current" [attr.aria-current]="last ? 'page' : null">{{ item.label }}</span>
+          @if (!last) {
+            <span class="breadcrumbs__separator" aria-hidden="true">›</span>
+          }
+        }
+      </li>
+    }
+  </ol>
+</nav>
