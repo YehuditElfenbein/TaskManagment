@@ -1,0 +1,52 @@
+<article class="task-card" [class.is-pending]="pending()" [attr.aria-busy]="pending()" [attr.aria-labelledby]="titleId">
+  <h3 class="task-card__title" [id]="titleId">{{ task().title }}</h3>
+
+  @if (task().description) {
+    <p class="task-card__description">{{ task().description }}</p>
+  }
+
+  <div class="task-card__tags">
+    <app-task-priority-tag [priority]="task().priority" />
+    @if (dueDate(); as due) {
+      <span class="task-card__due" [class.is-overdue]="overdue()">
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+          <path d="M3 3.5h10v9.5H3zM3 6.5h10M5.5 2v3M10.5 2v3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+        </svg>
+        <span class="visually-hidden">Due </span>{{ due | date: 'MMM d, y' }}
+        @if (overdue()) {
+          <span class="task-card__overdue">· Overdue</span>
+        }
+      </span>
+    }
+  </div>
+
+  <div class="task-card__footer">
+    <span class="task-card__assignee">
+      @if (assigneeName(); as name) {
+        <app-avatar [name]="name" size="sm" />
+        <span class="task-card__assignee-name"><span class="visually-hidden">Assigned to </span>{{ name }}</span>
+      } @else {
+        <span class="muted">Unassigned</span>
+      }
+    </span>
+
+    <label class="visually-hidden" [for]="statusId">Status of {{ task().title }}</label>
+    <select
+      class="task-card__status"
+      [id]="statusId"
+      [attr.aria-disabled]="pending() ? true : null"
+      (change)="onStatusSelected($event)"
+    >
+      @if (!knownStatus()) {
+        <option [value]="task().status" selected disabled>{{ task().status || 'No status' }}</option>
+      }
+      @for (status of statuses; track status) {
+        <option [value]="status" [selected]="status === task().status">{{ statusLabels[status] }}</option>
+      }
+    </select>
+  </div>
+
+  @if (pending()) {
+    <span class="task-card__saving" aria-hidden="true"><span class="spinner"></span> Saving…</span>
+  }
+</article>

@@ -62,6 +62,7 @@ docs/PROGRESS.md    plan, decisions and verified API notes
 - Teams: cards with member count and creation date, loading, error and empty states, and team creation (the creator becomes the owner).
 - Team members: list of current members and adding any registered user to a team.
 - Projects per team (filtered on the client), with status, description, creation date and project creation.
+- Kanban board per project: To Do, In Progress and Done columns with counts, priority tags, due dates (overdue highlighted), assignees, and status changes that roll back on failure.
 
 Work in progress. See `docs/PROGRESS.md` for the current stage.
 

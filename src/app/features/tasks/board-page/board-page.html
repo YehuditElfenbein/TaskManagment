@@ -1,0 +1,67 @@
+<div class="page page--board">
+  <app-breadcrumbs class="page-breadcrumbs" [items]="breadcrumbs()" />
+
+  <header class="page-header">
+    <div class="page-header__text">
+      <h1>{{ heading() }}</h1>
+      @if (project()?.description; as description) {
+        <p class="page-subtitle board__description">{{ description }}</p>
+      }
+    </div>
+  </header>
+
+  <p class="visually-hidden" role="status">{{ announcement() }}</p>
+
+  @switch (status()) {
+    @case ('loading') {
+      <app-loading-state label="Loading tasks…" />
+    }
+    @case ('error') {
+      <app-error-state heading="Tasks could not be loaded" [message]="errorMessage()" (retry)="retry()">
+        @if (team(); as currentTeam) {
+          <a class="btn btn-ghost" [routerLink]="['/teams', currentTeam.id, 'projects']">Back to projects</a>
+        }
+      </app-error-state>
+    }
+    @case ('not-found') {
+      <app-error-state
+        heading="This project is not available"
+        message="The project does not exist, belongs to another team, or you are not a member of its team."
+        [retryable]="false"
+      >
+        <a class="btn btn-primary" routerLink="/teams">Back to teams</a>
+      </app-error-state>
+    }
+    @default {
+      <div class="board" [style.--board-columns]="store.columns().length">
+        @for (column of store.columns(); track column.key) {
+          <section class="board-column" [attr.aria-labelledby]="'column-title-' + column.key">
+            <h2 class="board-column__title" [id]="'column-title-' + column.key">
+              {{ column.title }}
+              <span class="board-column__count">
+                {{ column.tasks.length }}<span class="visually-hidden"> {{ column.tasks.length === 1 ? 'task' : 'tasks' }}</span>
+              </span>
+            </h2>
+
+            @if (column.tasks.length === 0) {
+              <p class="board-column__empty">No tasks</p>
+            } @else {
+              <ul class="board-column__list" role="list">
+                @for (task of column.tasks; track task.id) {
+                  <li [attr.data-task-id]="task.id">
+                    <app-task-card
+                      [task]="task"
+                      [assigneeName]="assigneeName(task)"
+                      [pending]="store.pendingIds().has(task.id)"
+                      (statusChange)="moveTask(task, $event)"
+                    />
+                  </li>
+                }
+              </ul>
+            }
+          </section>
+        }
+      </div>
+    }
+  }
+</div>

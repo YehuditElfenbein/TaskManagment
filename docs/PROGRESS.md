@@ -11,7 +11,7 @@
 - [x] 7. Teams
 - [x] 8. Team members
 - [x] 9. Projects
-- [ ] 10. Task board
+- [x] 10. Task board
 - [ ] 11. Create, edit and delete tasks
 - [ ] 12. Comments
 - [ ] 13. Design and responsiveness
@@ -48,6 +48,10 @@
 - Feedback for actions inside a modal is also announced inside it, because the page behind a modal (including the toast region) is inert for screen readers.
 - Pages read their ids from the URL as signal inputs and reload in an effect, so deep links and back/forward always show the right data. Malformed ids show "not found" without calling the API; a team the user does not belong to shows "not available".
 - A created project is inserted into the list directly, because the POST response is the complete row. Document titles are refined with the team or project name once data has loaded.
+- Board columns follow the server statuses: "To Do" (`todo`), "In Progress" (`in_progress`), "Done" (`done`). The mock's "Backlog" label was renamed to match `todo`. Undocumented status values go to an "Other status" column that only appears when needed, so no task is hidden.
+- Priority tags use the server values (`low`, `normal`, `high`; the mock's "medium" does not exist) with semantic colors (high red, normal blue, low green), because the mock's colors are inconsistent.
+- Status changes are optimistic: the card moves, PATCH confirms, and the previous state is restored with a message on failure. A 404 removes the task (deleted elsewhere). One save per task at a time; the select stays focusable (`aria-disabled`) so keyboard focus can follow the card.
+- Board state lives in a page-scoped signal store (`TaskBoardStore`). Order inside a column is not persisted: `order_index` exists, but without a batch endpoint a reorder would need several non-atomic PATCH calls, so cards keep the server order.
 
 ## API Notes
 Verified against the running server and its source code on 2026-11-26.

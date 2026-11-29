@@ -1,0 +1,14 @@
+:host(.priority--high) {
+  background: var(--priority-high-bg);
+  color: var(--priority-high-fg);
+}
+
+:host(.priority--normal) {
+  background: var(--priority-normal-bg);
+  color: var(--priority-normal-fg);
+}
+
+:host(.priority--low) {
+  background: var(--priority-low-bg);
+  color: var(--priority-low-fg);
+}
