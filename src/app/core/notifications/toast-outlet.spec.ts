@@ -43,3 +43,30 @@ describe('ToastOutlet', () => {
     expect(element.textContent).not.toContain('Heads up');
   });
 });
+
+describe('ToastOutlet timers', () => {
+  it('keeps a toast while it is focused, even after the pointer leaves', async () => {
+    jasmine.clock().install();
+    try {
+      TestBed.configureTestingModule({ imports: [ToastOutlet], providers: [provideZonelessChangeDetection()] });
+      const fixture = TestBed.createComponent(ToastOutlet);
+      const toasts = TestBed.inject(ToastService);
+      const element = fixture.nativeElement as HTMLElement;
+      toasts.success('Saved');
+      fixture.detectChanges();
+
+      const toast = element.querySelector('.toast') as HTMLElement;
+      toast.dispatchEvent(new MouseEvent('mouseenter'));
+      (toast.querySelector('button') as HTMLButtonElement).focus();
+      toast.dispatchEvent(new MouseEvent('mouseleave'));
+      jasmine.clock().tick(10000);
+      expect(toasts.toasts().length).toBe(1);
+
+      (toast.querySelector('button') as HTMLButtonElement).blur();
+      jasmine.clock().tick(4001);
+      expect(toasts.toasts()).toEqual([]);
+    } finally {
+      jasmine.clock().uninstall();
+    }
+  });
+});

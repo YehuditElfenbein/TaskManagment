@@ -5,10 +5,10 @@
         <div
           class="toast"
           [class]="'toast--' + toast.kind"
-          (mouseenter)="pause(toast.id)"
-          (mouseleave)="resume(toast.id)"
-          (focusin)="pause(toast.id)"
-          (focusout)="resume(toast.id)"
+          (mouseenter)="onPointerEnter(toast.id)"
+          (mouseleave)="onPointerLeave(toast.id)"
+          (focusin)="onFocusIn(toast.id)"
+          (focusout)="onFocusOut(toast.id, $event)"
         >
           <span class="toast__icon" aria-hidden="true">
             @switch (toast.kind) {
