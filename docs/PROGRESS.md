@@ -5,7 +5,7 @@
 - [x] 1. Angular 20 workspace, Git and checkpoint tooling
 - [x] 2. CLAUDE.md, README.md and docs/PROGRESS.md
 - [x] 3. Architecture and infrastructure
-- [ ] 4. API models and services
+- [x] 4. API models and services
 - [ ] 5. Authentication and route guards
 - [ ] 6. Layout and navigation
 - [ ] 7. Teams
@@ -31,6 +31,10 @@
 - One `describeError` mapper turns every failure into a safe message; server texts are shown only for 400/409, never for 5xx.
 - Toasts live in two persistent live regions (assertive for errors, polite otherwise) so screen readers announce them reliably.
 - Route params reach pages as signal inputs (`withComponentInputBinding`), so deep links and back/forward reload the right data.
+- Models keep the API field names (snake_case responses, per-endpoint request casing) instead of a mapping layer, so types match the verified contract one to one.
+- `requireArray` / `requireEntity` guards turn malformed responses into an "unexpected response" message instead of runtime errors.
+- Server timestamps are parsed explicitly as UTC; due dates are treated as local calendar dates.
+- Shared test helpers live in `src/testing/`, excluded from the app build.
 
 ## API Notes
 Verified against the running server and its source code on 2026-11-26.
