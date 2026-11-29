@@ -1,0 +1,48 @@
+// Loading, empty and error placeholders rendered by the shared state components.
+.state {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-10);
+  padding-inline: var(--space-4);
+  text-align: center;
+}
+
+.state--loading {
+  grid-auto-flow: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-muted);
+}
+
+.state__icon {
+  display: grid;
+  place-items: center;
+  inline-size: 3rem;
+  block-size: 3rem;
+  border-radius: 50%;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+
+  .state--error & {
+    background: var(--color-danger-soft);
+    color: var(--color-danger);
+  }
+}
+
+.state__title {
+  font-size: var(--font-size-lg);
+}
+
+.state__message {
+  max-inline-size: 36rem;
+  color: var(--color-text-muted);
+}
+
+.state__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-block-start: var(--space-2);
+}

@@ -1,5 +1,59 @@
 <div class="page">
   <header class="page-header">
-    <h1>Teams</h1>
+    <div class="page-header__text">
+      <h1>Teams</h1>
+      <p class="page-subtitle">The teams you belong to. Open a team to see its projects.</p>
+    </div>
+    @if (status() === 'ready' && teams().length > 0) {
+      <button type="button" class="btn btn-primary" (click)="createDialogOpen.set(true)">
+        <span aria-hidden="true">+</span> New team
+      </button>
+    }
   </header>
+
+  @switch (status()) {
+    @case ('loading') {
+      <app-loading-state label="Loading your teams…" />
+    }
+    @case ('error') {
+      <app-error-state heading="Teams could not be loaded" [message]="errorMessage()" (retry)="load()" />
+    }
+    @default {
+      @if (teams().length === 0) {
+        <app-empty-state
+          heading="You are not in any team yet"
+          message="Create a team to start organizing projects and tasks. You can invite teammates afterwards."
+        >
+          <button type="button" class="btn btn-primary" (click)="createDialogOpen.set(true)">Create your first team</button>
+        </app-empty-state>
+      } @else {
+        <ul class="card-grid" role="list" aria-label="Your teams">
+          @for (team of teams(); track team.id) {
+            <li class="team-card card" [class.is-new]="team.id === highlightedTeamId()">
+              <h2 class="team-card__name">
+                <a class="team-card__link" [routerLink]="['/teams', team.id, 'projects']">{{ team.name }}</a>
+              </h2>
+              <dl class="team-card__meta">
+                <div>
+                  <dt class="visually-hidden">Members</dt>
+                  <dd>{{ team.members_count }} {{ team.members_count === 1 ? 'member' : 'members' }}</dd>
+                </div>
+                @if (team.created_at | serverDate; as createdAt) {
+                  <div>
+                    <dt class="visually-hidden">Created</dt>
+                    <dd>Created {{ createdAt | date: 'mediumDate' }}</dd>
+                  </div>
+                }
+              </dl>
+              <span class="team-card__cta" aria-hidden="true">View projects <span class="team-card__arrow">→</span></span>
+            </li>
+          }
+        </ul>
+      }
+    }
+  }
 </div>
+
+@if (createDialogOpen()) {
+  <app-create-team-dialog (closed)="createDialogOpen.set(false)" (created)="onTeamCreated($event)" />
+}

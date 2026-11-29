@@ -1,0 +1,46 @@
+<app-modal heading="Create a team" size="sm" [busy]="submitting()" (closed)="closed.emit()">
+  <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (errorMessage(); as message) {
+      <p class="form-alert" role="alert">{{ message }}</p>
+    }
+
+    <div class="form-field">
+      <label class="form-label" for="team-name">Team name</label>
+      <input
+        id="team-name"
+        class="form-control"
+        type="text"
+        formControlName="name"
+        autocomplete="off"
+        autofocus
+        [attr.maxlength]="nameMaxLength"
+        [attr.aria-invalid]="showNameError()"
+        aria-describedby="team-name-help"
+      />
+      @if (showNameError()) {
+        <p class="form-error" id="team-name-help">
+          @if (form.controls.name.hasError('maxlength')) {
+            Use at most {{ nameMaxLength }} characters.
+          } @else {
+            Enter a team name.
+          }
+        </p>
+      } @else {
+        <p class="form-hint" id="team-name-help">You will be the owner of the new team.</p>
+      }
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="btn btn-secondary" [disabled]="submitting()" (click)="closed.emit()">
+        Cancel
+      </button>
+      <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+        @if (submitting()) {
+          <span class="spinner" aria-hidden="true"></span> Creating…
+        } @else {
+          Create team
+        }
+      </button>
+    </div>
+  </form>
+</app-modal>

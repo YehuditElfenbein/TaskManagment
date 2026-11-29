@@ -8,7 +8,7 @@
 - [x] 4. API models and services
 - [x] 5. Authentication and route guards
 - [x] 6. Layout and navigation
-- [ ] 7. Teams
+- [x] 7. Teams
 - [ ] 8. Team members
 - [ ] 9. Projects
 - [ ] 10. Task board
@@ -42,6 +42,8 @@
 - Signed-in pages render inside a lazily loaded shell route (canActivate + canActivateChild). Unknown URLs show a standalone 404 that works signed in or out.
 - The header only shows working navigation (Teams). The mock's Dashboard and Settings items are left out because the API has no such features.
 - After moving to another page, focus goes to its h1 for keyboard and screen reader users; query-param-only changes keep focus. The skip link is handled in code because `<base href>` would turn `#main-content` into a navigation.
+- Dialogs use the native `<dialog>` element (focus trap, inert background, Escape) instead of a dialog library. Parents render them with `@if`, so every opening starts with a fresh form, and focus returns to the opener.
+- After creating a team the list is fetched again, because the POST response has no `members_count`. A failed background refresh keeps the current list and shows a toast.
 
 ## API Notes
 Verified against the running server and its source code on 2026-11-26.

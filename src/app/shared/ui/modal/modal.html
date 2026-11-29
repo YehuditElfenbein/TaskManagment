@@ -1,0 +1,30 @@
+<dialog
+  #dialog
+  class="modal"
+  [class]="'modal--' + size() + ' modal--' + variant()"
+  [attr.aria-labelledby]="titleId"
+  (cancel)="onCancel($event)"
+  (close)="onNativeClose()"
+  (pointerdown)="onPointerDown($event)"
+  (click)="onClick($event)"
+>
+  <div class="modal__panel">
+    <header class="modal__header">
+      <h2 class="modal__title" [id]="titleId">{{ heading() }}</h2>
+      <button
+        type="button"
+        class="btn btn-ghost btn-icon modal__close"
+        aria-label="Close dialog"
+        [disabled]="busy()"
+        (click)="requestClose()"
+      >
+        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">
+          <path d="m5 5 10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+      </button>
+    </header>
+    <div class="modal__body">
+      <ng-content />
+    </div>
+  </div>
+</dialog>

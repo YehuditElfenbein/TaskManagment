@@ -59,6 +59,7 @@ docs/PROGRESS.md    plan, decisions and verified API notes
 - Sign in and registration with validation, clear error messages and a return to the requested page.
 - Protected routes; expired or rejected sessions sign the user out automatically.
 - App shell with skip link, navigation, signed-in user with sign out, breadcrumbs and a 404 page.
+- Teams: cards with member count and creation date, loading, error and empty states, and team creation (the creator becomes the owner).
 
 Work in progress. See `docs/PROGRESS.md` for the current stage.
 
