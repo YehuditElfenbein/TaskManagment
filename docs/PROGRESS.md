@@ -16,7 +16,7 @@
 - [x] 12. Comments
 - [x] 13. Design and responsiveness
 - [x] 14. Tests and fixes
-- [ ] 15. Final documentation and acceptance check
+- [x] 15. Final documentation and acceptance check
 
 ## Decisions
 - Node 26.13.1 is outside Angular 20's support table (^20.19, ^22.12, ^24); build and tests were verified on it and Node 24 LTS is recommended (downloading a portable Node was not permitted).
