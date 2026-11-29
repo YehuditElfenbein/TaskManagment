@@ -6,7 +6,7 @@
 - [x] 2. CLAUDE.md, README.md and docs/PROGRESS.md
 - [x] 3. Architecture and infrastructure
 - [x] 4. API models and services
-- [ ] 5. Authentication and route guards
+- [x] 5. Authentication and route guards
 - [ ] 6. Layout and navigation
 - [ ] 7. Teams
 - [ ] 8. Team members
@@ -35,6 +35,10 @@
 - `requireArray` / `requireEntity` guards turn malformed responses into an "unexpected response" message instead of runtime errors.
 - Server timestamps are parsed explicitly as UTC; due dates are treated as local calendar dates.
 - Shared test helpers live in `src/testing/`, excluded from the app build.
+- Token storage: sessionStorage (as the server's Client-Guidelines suggest). It survives reloads and is cleared when the tab closes; it is readable by scripts, so XSS is the main risk (mitigated by Angular escaping and no innerHTML). HttpOnly cookies are impossible because the API expects a Bearer header.
+- The JWT `exp` claim is read (not verified) to stop sending expired tokens. A 401 signs out once and returns to /login with a `returnUrl`; a 403 never signs out and is shown by the screen.
+- `returnUrl` only accepts in-app paths, so a crafted link cannot redirect outside the app.
+- Client validation: valid email and non-blank name; a 6-character minimum password on registration only, because the server has no password rules and existing accounts must still sign in.
 
 ## API Notes
 Verified against the running server and its source code on 2026-11-26.

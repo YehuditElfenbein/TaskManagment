@@ -1,0 +1,70 @@
+<app-auth-shell heading="Sign in" subtitle="Welcome back. Sign in to manage your teams and tasks.">
+  <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate aria-label="Sign in">
+    @if (errorMessage(); as message) {
+      <p class="form-alert" role="alert">{{ message }}</p>
+    }
+
+    <div class="form-field">
+      <label class="form-label" for="login-email">Email</label>
+      <input
+        id="login-email"
+        class="form-control"
+        type="email"
+        formControlName="email"
+        autocomplete="email"
+        inputmode="email"
+        [attr.aria-invalid]="showError('email')"
+        [attr.aria-describedby]="showError('email') ? 'login-email-error' : null"
+      />
+      @if (showError('email')) {
+        <p class="form-error" id="login-email-error">
+          @if (form.controls.email.hasError('required')) {
+            Enter your email address.
+          } @else {
+            Enter a valid email address, like name&#64;example.com.
+          }
+        </p>
+      }
+    </div>
+
+    <div class="form-field">
+      <label class="form-label" for="login-password">Password</label>
+      <div class="password-field">
+        <input
+          id="login-password"
+          class="form-control"
+          [type]="passwordVisible() ? 'text' : 'password'"
+          formControlName="password"
+          autocomplete="current-password"
+          [attr.aria-invalid]="showError('password')"
+          [attr.aria-describedby]="showError('password') ? 'login-password-error' : null"
+        />
+        <button
+          type="button"
+          class="password-field__toggle"
+          aria-controls="login-password"
+          [attr.aria-pressed]="passwordVisible()"
+          (click)="passwordVisible.set(!passwordVisible())"
+        >
+          {{ passwordVisible() ? 'Hide' : 'Show' }}<span class="visually-hidden"> password</span>
+        </button>
+      </div>
+      @if (showError('password')) {
+        <p class="form-error" id="login-password-error">Enter your password.</p>
+      }
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-block" [disabled]="submitting()">
+      @if (submitting()) {
+        <span class="spinner" aria-hidden="true"></span> Signing in…
+      } @else {
+        Sign in
+      }
+    </button>
+  </form>
+
+  <p class="muted">
+    New to WolfTasks?
+    <a routerLink="/register" [queryParams]="returnUrl() ? { returnUrl: returnUrl() } : {}">Create an account</a>
+  </p>
+</app-auth-shell>

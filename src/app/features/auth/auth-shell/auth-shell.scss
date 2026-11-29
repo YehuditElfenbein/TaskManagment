@@ -1,0 +1,23 @@
+.auth-shell {
+  display: grid;
+  place-items: center;
+  min-block-size: 100vh;
+  padding: var(--space-4);
+  background:
+    radial-gradient(circle at 15% 10%, var(--color-primary-soft), transparent 45%),
+    var(--color-bg);
+}
+
+.auth-shell__card {
+  display: grid;
+  gap: var(--space-6);
+  inline-size: min(100%, 26rem);
+  padding-block: var(--space-8);
+  padding-inline: clamp(var(--space-5), 5vw, var(--space-8));
+  box-shadow: var(--shadow-md);
+}
+
+.auth-shell__intro {
+  display: grid;
+  gap: var(--space-1);
+}
