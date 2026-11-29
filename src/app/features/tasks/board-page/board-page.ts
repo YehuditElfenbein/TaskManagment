@@ -1,3 +1,4 @@
+import { CdkDrag, CdkDragDrop, CdkDragPlaceholder, CdkDropList, CdkDropListGroup } from '@angular/cdk/drag-drop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Location } from '@angular/common';
 import {
@@ -31,15 +32,17 @@ import { ProjectsService } from '../../projects/projects.service';
 import { Team } from '../../teams/team.models';
 import { TeamsService } from '../../teams/teams.service';
 import { UserSummary } from '../../users/user.models';
+import { BoardColumn } from '../task-board';
 import { TaskBoardStore } from '../task-board.store';
 import { TaskCard } from '../task-card/task-card';
 import { TaskDetailsDialog } from '../task-details-dialog/task-details-dialog';
 import { TaskFormDialog } from '../task-form-dialog/task-form-dialog';
-import { TASK_STATUS_LABELS, Task, TaskStatus } from '../task.models';
+import { TASK_STATUS_LABELS, Task, TaskStatus, isTaskStatus } from '../task.models';
 import { TasksService } from '../tasks.service';
 
 type PageStatus = 'loading' | 'ready' | 'error' | 'not-found';
 type Outcome<T> = { readonly ok: true; readonly value: T } | { readonly ok: false; readonly error: unknown };
+type ColumnKey = BoardColumn['key'];
 type EditorState = { readonly mode: 'create'; readonly status: TaskStatus } | { readonly mode: 'edit'; readonly task: Task };
 
 interface RouteIds {
@@ -62,7 +65,20 @@ function settle<T>(source: Observable<T>): Observable<Outcome<T>> {
  */
 @Component({
   selector: 'app-board-page',
-  imports: [RouterLink, Breadcrumbs, LoadingState, ErrorState, ConfirmDialog, TaskCard, TaskDetailsDialog, TaskFormDialog],
+  imports: [
+    RouterLink,
+    CdkDropListGroup,
+    CdkDropList,
+    CdkDrag,
+    CdkDragPlaceholder,
+    Breadcrumbs,
+    LoadingState,
+    ErrorState,
+    ConfirmDialog,
+    TaskCard,
+    TaskDetailsDialog,
+    TaskFormDialog,
+  ],
   providers: [TaskBoardStore],
   templateUrl: './board-page.html',
   styleUrl: './board-page.scss',
@@ -104,6 +120,10 @@ export class BoardPage {
   protected readonly deleting = signal(false);
   protected readonly deleteError = signal<string | null>(null);
   protected readonly highlightedTaskId = signal<number | null>(null);
+  /** On touch screens a short press is needed, so swiping still scrolls the board. */
+  protected readonly dragStartDelay = { touch: 250, mouse: 0 };
+  /** Cards can be dropped into every documented status column, never into "Other status". */
+  protected readonly canDropInto = (_drag: CdkDrag<Task>, drop: CdkDropList<ColumnKey>): boolean => drop.data !== 'other';
 
   private readonly memberNames = computed(() => new Map(this.members().map((member) => [member.id, member.name])));
   private readonly routeIds = computed<RouteIds>(
@@ -236,6 +256,15 @@ export class BoardPage {
           this.deleteError.set(describeError(error, { 403: 'You are no longer a member of this project’s team.' }));
         },
       });
+  }
+
+  /** Drag and drop only changes the status (order inside a column is not stored by the API). */
+  protected onDrop(event: CdkDragDrop<ColumnKey, ColumnKey, Task>): void {
+    const status = event.container.data;
+    if (event.previousContainer === event.container || !isTaskStatus(status)) {
+      return;
+    }
+    this.moveTask(event.item.data, status);
   }
 
   protected moveTask(task: Task, status: TaskStatus): void {

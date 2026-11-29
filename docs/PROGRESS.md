@@ -14,7 +14,7 @@
 - [x] 10. Task board
 - [x] 11. Create, edit and delete tasks
 - [x] 12. Comments
-- [ ] 13. Design and responsiveness
+- [x] 13. Design and responsiveness
 - [ ] 14. Tests and fixes
 - [ ] 15. Final documentation and acceptance check
 
@@ -56,6 +56,8 @@
 - Task details open in a drawer bound to `?task=<id>`, so they can be linked and the Back button closes them; an unknown id is dropped from the URL with a message. Edit and delete dialogs stack on top of the drawer.
 - Deleting needs confirmation. A failure keeps the confirm dialog open with the reason; a 404 counts as already deleted.
 - Comments live in the task details drawer, oldest first. A new comment is appended locally with the signed-in user as author, because the POST response has no `author_name` and the server always uses the token's user. Editing and deleting comments are not offered (not required, and the API has no endpoints for them).
+- Drag and drop: `@angular/cdk` 20.2.14 (peer `@angular/core` ^20, published 2025-11) was added only after every core action worked, because a hand-written pointer, touch and scroll implementation would be riskier. It only changes status (sorting inside a column is disabled because the order is not stored) and reuses the optimistic update with rollback. The status select stays the keyboard alternative.
+- Responsive layout: board columns side by side on desktop, scrolling sideways inside the board on tablets, stacked on phones. RTL readiness was checked by flipping `dir` to `rtl`: only logical properties are used, and directional arrows flip.
 
 ## API Notes
 Verified against the running server and its source code on 2026-11-26.

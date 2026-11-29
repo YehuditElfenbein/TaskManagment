@@ -1,4 +1,6 @@
+import { CdkDrag, CdkDragDrop, CdkDropList } from '@angular/cdk/drag-drop';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { HttpTestingController, TestRequest } from '@angular/common/http/testing';
 import { Router, provideRouter } from '@angular/router';
 import { TEST_API_URL, provideApiTesting } from '../../../../testing/api-testing';
@@ -297,5 +299,80 @@ describe('BoardPage task actions', () => {
     expect(element.querySelector('app-task-details-dialog')).toBeNull();
     expect(router.navigate).toHaveBeenCalledWith([], jasmine.objectContaining({ queryParams: { task: null }, replaceUrl: true }));
     expect(toasts()).toContain('That task is not on this board. It may have been deleted.');
+  });
+});
+
+describe('BoardPage drag and drop', () => {
+  const api = TEST_API_URL;
+  let fixture: ComponentFixture<BoardPage>;
+  let http: HttpTestingController;
+
+  beforeEach(async () => {
+    TestBed.configureTestingModule({
+      imports: [BoardPage],
+      providers: [...provideApiTesting(), provideRouter([])],
+    });
+    http = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(BoardPage);
+    fixture.componentRef.setInput('teamId', '7');
+    fixture.componentRef.setInput('projectId', '2');
+    await fixture.whenStable();
+    http.expectOne(`${api}/api/teams`).flush([buildTeam({ id: 7 })]);
+    http.expectOne(`${api}/api/projects`).flush([buildProject({ id: 2, team_id: 7 })]);
+    http.expectOne((request) => request.url === `${api}/api/tasks`).flush([
+      buildTask({ id: 1, title: 'Gather requirements', status: 'todo' }),
+      buildTask({ id: 5, title: 'Legacy', status: 'bogus' }),
+    ]);
+    http.expectOne(`${api}/api/teams/7/members`).flush([]);
+    await fixture.whenStable();
+  });
+
+  afterEach(() => http.verify());
+
+  function dropLists(): CdkDropList<string>[] {
+    return fixture.debugElement.queryAll(By.directive(CdkDropList)).map((debug) => debug.injector.get(CdkDropList));
+  }
+
+  function drop(from: CdkDropList<string>, to: CdkDropList<string>, task: Task): void {
+    to.dropped.emit({
+      container: to,
+      previousContainer: from,
+      item: { data: task } as CdkDrag<Task>,
+      previousIndex: 0,
+      currentIndex: 0,
+      isPointerOverContainer: true,
+      distance: { x: 120, y: 0 },
+      dropPoint: { x: 400, y: 200 },
+      event: new MouseEvent('mouseup'),
+    } as CdkDragDrop<string, string, Task>);
+  }
+
+  it('renders one drop zone per column, including empty columns', () => {
+    expect(dropLists().map((list) => list.data)).toEqual(['todo', 'in_progress', 'done', 'other']);
+  });
+
+  it('changes the status when a card is dropped on another column', async () => {
+    const [todo, inProgress] = dropLists();
+    drop(todo, inProgress, buildTask({ id: 1, title: 'Gather requirements', status: 'todo' }));
+    await fixture.whenStable();
+
+    const request = http.expectOne((req) => req.method === 'PATCH' && req.url === `${api}/api/tasks/1`);
+    expect(request.request.body).toEqual({ status: 'in_progress' });
+    request.flush(buildTask({ id: 1, title: 'Gather requirements', status: 'in_progress' }));
+    await fixture.whenStable();
+    expect(textOf(query(fixture.nativeElement as HTMLElement, '#column-title-in_progress'))).toBe('In Progress 1 task');
+  });
+
+  it('does nothing when a card is dropped back on its own column', () => {
+    const [todo] = dropLists();
+    drop(todo, todo, buildTask({ id: 1, status: 'todo' }));
+    http.expectNone((req) => req.method === 'PATCH');
+  });
+
+  it('never accepts cards in the "Other status" column', () => {
+    const lists = dropLists();
+    const drag = { data: buildTask() } as CdkDrag<Task>;
+    expect(lists[3].enterPredicate(drag, lists[3])).toBeFalse();
+    expect(lists[0].enterPredicate(drag, lists[0])).toBeTrue();
   });
 });

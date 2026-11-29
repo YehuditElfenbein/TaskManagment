@@ -38,7 +38,8 @@
       </app-error-state>
     }
     @default {
-      <div class="board" [style.--board-columns]="store.columns().length">
+      <p class="board__hint muted">Drag a card to another column, or change its status from the card.</p>
+      <div class="board" cdkDropListGroup [style.--board-columns]="store.columns().length">
         @for (column of store.columns(); track column.key) {
           <section class="board-column" [attr.aria-labelledby]="'column-title-' + column.key">
             <h2 class="board-column__title" [id]="'column-title-' + column.key">
@@ -48,25 +49,43 @@
               </span>
             </h2>
 
-            @if (column.tasks.length === 0) {
-              <p class="board-column__empty">No tasks</p>
-            } @else {
-              <ul class="board-column__list" role="list">
-                @for (task of column.tasks; track task.id) {
-                  <li [attr.data-task-id]="task.id" [class.is-new]="task.id === highlightedTaskId()">
-                    <app-task-card
-                      [task]="task"
-                      [assigneeName]="assigneeName(task)"
-                      [pending]="store.pendingIds().has(task.id)"
-                      (statusChange)="moveTask(task, $event)"
-                      (openRequested)="openDetails(task)"
-                      (editRequested)="openEdit(task)"
-                      (deleteRequested)="requestDelete(task)"
-                    />
-                  </li>
-                }
-              </ul>
-            }
+            <!-- The drop zone exists even for an empty column, so cards can be dropped into it. -->
+            <div
+              class="board-column__drop"
+              cdkDropList
+              [cdkDropListData]="column.key"
+              [cdkDropListSortingDisabled]="true"
+              [cdkDropListEnterPredicate]="canDropInto"
+              (cdkDropListDropped)="onDrop($event)"
+            >
+              @if (column.tasks.length === 0) {
+                <p class="board-column__empty">No tasks</p>
+              } @else {
+                <ul class="board-column__list" role="list">
+                  @for (task of column.tasks; track task.id) {
+                    <li
+                      cdkDrag
+                      [cdkDragData]="task"
+                      [cdkDragDisabled]="store.pendingIds().has(task.id)"
+                      [cdkDragStartDelay]="dragStartDelay"
+                      [attr.data-task-id]="task.id"
+                      [class.is-new]="task.id === highlightedTaskId()"
+                    >
+                      <app-task-card
+                        [task]="task"
+                        [assigneeName]="assigneeName(task)"
+                        [pending]="store.pendingIds().has(task.id)"
+                        (statusChange)="moveTask(task, $event)"
+                        (openRequested)="openDetails(task)"
+                        (editRequested)="openEdit(task)"
+                        (deleteRequested)="requestDelete(task)"
+                      />
+                      <div class="board-card-placeholder" *cdkDragPlaceholder></div>
+                    </li>
+                  }
+                </ul>
+              }
+            </div>
 
             @if (column.key !== 'other') {
               <button type="button" class="board-column__add" (click)="openCreate(column.key)">
