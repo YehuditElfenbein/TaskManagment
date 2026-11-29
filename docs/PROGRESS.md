@@ -58,6 +58,7 @@
 - Comments live in the task details drawer, oldest first. A new comment is appended locally with the signed-in user as author, because the POST response has no `author_name` and the server always uses the token's user. Editing and deleting comments are not offered (not required, and the API has no endpoints for them).
 - Drag and drop: `@angular/cdk` 20.2.14 (peer `@angular/core` ^20, published 2025-11) was added only after every core action worked, because a hand-written pointer, touch and scroll implementation would be riskier. It only changes status (sorting inside a column is disabled because the order is not stored) and reuses the optimistic update with rollback. The status select stays the keyboard alternative.
 - Responsive layout: board columns side by side on desktop, scrolling sideways inside the board on tablets, stacked on phones. RTL readiness was checked by flipping `dir` to `rtl`: only logical properties are used, and directional arrows flip.
+- Failed navigations (mainly a lazy page that cannot be downloaded while offline) show a toast through `withNavigationErrorHandler`, and `resolveNavigationPromiseOnError` keeps them out of the console as unhandled rejections.
 
 ## API Notes
 Verified against the running server and its source code on 2026-11-26.
