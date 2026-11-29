@@ -1,5 +1,7 @@
-import { provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { HttpTestingController } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
+import { TEST_API_URL, provideApiTesting } from '../../../../testing/api-testing';
 import { query, textOf } from '../../../../testing/dom-testing';
 import { buildTask } from '../../../../testing/fixtures';
 import { TaskDetailsDialog } from './task-details-dialog';
@@ -7,11 +9,19 @@ import { TaskDetailsDialog } from './task-details-dialog';
 describe('TaskDetailsDialog', () => {
   let fixture: ComponentFixture<TaskDetailsDialog>;
   let element: HTMLElement;
+  let http: HttpTestingController;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ imports: [TaskDetailsDialog], providers: [provideZonelessChangeDetection()] });
+    TestBed.configureTestingModule({ imports: [TaskDetailsDialog], providers: [...provideApiTesting(), provideRouter([])] });
+    http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(TaskDetailsDialog);
     element = fixture.nativeElement as HTMLElement;
+  });
+
+  afterEach(() => {
+    // The drawer also hosts the comments of the task.
+    http.expectOne((request) => request.url === `${TEST_API_URL}/api/comments`).flush([]);
+    http.verify();
   });
 
   it('shows every field of the task in a drawer', async () => {

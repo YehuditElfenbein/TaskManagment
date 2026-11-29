@@ -1,0 +1,83 @@
+<section class="comments" aria-labelledby="comments-heading">
+  <h3 class="comments__heading" id="comments-heading">
+    Comments
+    @if (status() === 'ready') {
+      <span class="muted">({{ comments().length }})</span>
+    }
+  </h3>
+
+  @switch (status()) {
+    @case ('loading') {
+      <app-loading-state label="Loading comments…" />
+    }
+    @case ('error') {
+      <app-error-state heading="Comments could not be loaded" [message]="loadError()" (retry)="retry()" />
+    }
+    @default {
+      @if (comments().length === 0) {
+        <p class="comments__empty muted">No comments yet. Start the conversation below.</p>
+      } @else {
+        <ol class="comments__list" role="list">
+          @for (comment of comments(); track comment.id) {
+            <li class="comment" [attr.data-comment-id]="comment.id">
+              <app-avatar [name]="comment.author_name" size="sm" />
+              <div class="comment__content">
+                <p class="comment__meta">
+                  <span class="comment__author">{{ comment.author_name }}</span>
+                  @if (comment.created_at | serverDate; as createdAt) {
+                    <time class="comment__time" [attr.datetime]="createdAt.toISOString()">
+                      {{ createdAt | date: 'MMM d, y, h:mm a' }}
+                    </time>
+                  }
+                </p>
+                <p class="comment__body">{{ comment.body }}</p>
+              </div>
+            </li>
+          }
+        </ol>
+      }
+    }
+  }
+
+  <p class="comments__status" role="status">{{ statusMessage() }}</p>
+
+  <form class="form comments__form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (sendError(); as message) {
+      <p class="form-alert" role="alert">{{ message }}</p>
+    }
+    <div class="form-field">
+      <label class="form-label" for="comment-body">Add a comment</label>
+      <textarea
+        id="comment-body"
+        class="form-control"
+        formControlName="body"
+        rows="3"
+        [attr.maxlength]="maxLength"
+        [attr.aria-invalid]="showBodyError()"
+        aria-describedby="comment-body-help"
+        (keydown.control.enter)="submit()"
+        (keydown.meta.enter)="submit()"
+      ></textarea>
+      @if (showBodyError()) {
+        <p class="form-error" id="comment-body-help">
+          @if (form.controls.body.hasError('maxlength')) {
+            Use at most {{ maxLength }} characters.
+          } @else {
+            Write something before sending.
+          }
+        </p>
+      } @else {
+        <p class="form-hint" id="comment-body-help">Press Ctrl+Enter to send.</p>
+      }
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" [disabled]="sending()">
+        @if (sending()) {
+          <span class="spinner" aria-hidden="true"></span> Sending…
+        } @else {
+          Send comment
+        }
+      </button>
+    </div>
+  </form>
+</section>

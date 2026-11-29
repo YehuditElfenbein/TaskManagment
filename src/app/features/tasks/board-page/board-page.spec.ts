@@ -287,6 +287,7 @@ describe('BoardPage task actions', () => {
     fixture.componentRef.setInput('task', '1');
     await fixture.whenStable();
     expect(query(element, 'app-task-details-dialog .modal__title').textContent?.trim()).toBe('Gather requirements');
+    http.expectOne((request) => request.url === `${api}/api/comments` && request.params.get('taskId') === '1').flush([]);
   });
 
   it('drops a ?task= that is not on the board and says so', async () => {

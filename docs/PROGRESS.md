@@ -13,7 +13,7 @@
 - [x] 9. Projects
 - [x] 10. Task board
 - [x] 11. Create, edit and delete tasks
-- [ ] 12. Comments
+- [x] 12. Comments
 - [ ] 13. Design and responsiveness
 - [ ] 14. Tests and fixes
 - [ ] 15. Final documentation and acceptance check
@@ -55,6 +55,7 @@
 - One task form serves create (POST in camelCase, empty optional fields sent as null) and edit (PATCH in snake_case with only the changed fields; an unchanged edit sends nothing). Assignees are limited to team members, but an assignee who left the team stays selectable.
 - Task details open in a drawer bound to `?task=<id>`, so they can be linked and the Back button closes them; an unknown id is dropped from the URL with a message. Edit and delete dialogs stack on top of the drawer.
 - Deleting needs confirmation. A failure keeps the confirm dialog open with the reason; a 404 counts as already deleted.
+- Comments live in the task details drawer, oldest first. A new comment is appended locally with the signed-in user as author, because the POST response has no `author_name` and the server always uses the token's user. Editing and deleting comments are not offered (not required, and the API has no endpoints for them).
 
 ## API Notes
 Verified against the running server and its source code on 2026-11-26.
